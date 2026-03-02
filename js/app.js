@@ -19,7 +19,7 @@ const LS_KEY = "funeral-planner-v1";
 function saveSelections(selections) {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(selections));
-  } catch (e) {}
+  } catch (e) { }
 }
 function loadSelections() {
   try {
@@ -30,22 +30,22 @@ function loadSelections() {
 function clearSelections() {
   try {
     localStorage.removeItem(LS_KEY);
-  } catch (e) {}
+  } catch (e) { }
 }
 
 // Semantic theme analysis using compromise.js
 function analyzeThemes(text) {
   if (!window.nlp) return [];
-  
+
   const doc = window.nlp(text);
   const nouns = doc.nouns().out('array');
   const verbs = doc.verbs().out('array');
   const adjectives = doc.adjectives().out('array');
-  
+
   // Extract key themes based on common funeral-related terms
   const themes = [];
   const textLower = text.toLowerCase();
-  
+
   if (textLower.includes('hope') || textLower.includes('resurrection') || textLower.includes('eternal')) {
     themes.push('hope');
   }
@@ -64,17 +64,27 @@ function analyzeThemes(text) {
   if (textLower.includes('baptism') || textLower.includes('buried') || textLower.includes('risen')) {
     themes.push('resurrection');
   }
-  
+
   return themes.length > 0 ? themes : ['general'];
 }
 
 // Populate hymn list with checkboxes and video preview
 function renderHymns(saved) {
+  console.log("renderHymns called with saved:", saved);
   const $list = $('#hymn-list');
+  console.log("hymn-list element found:", $list.length);
+  if (!$list.length) return;
   $list.empty();
-  
+
+  if (!window.hymns || !window.hymns.length) {
+    console.warn("window.hymns is empty or undefined");
+    $list.append('<p class="text-gray-500 italic">No hymns available.</p>');
+    return;
+  }
+
+  console.log(`Rendering ${window.hymns.length} hymns...`);
   window.hymns.forEach((hymn, i) => {
-    const checked = saved && saved.hymns && saved.hymns.includes(i);
+    const checked = saved && saved.hymnIdxs && saved.hymnIdxs.includes(i);
     const hymnHtml = `
       <label class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
         <input type="checkbox" name="hymn" value="${i}" ${checked ? "checked" : ""} class="mt-1">
@@ -84,10 +94,10 @@ function renderHymns(saved) {
           <div class="flex space-x-2">
             <button class="watch-video-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors" 
                     data-youtube="${hymn.youtube}" data-title="${hymn.title}">
-              🎥 Watch Video
+              🎥 <span data-translate="watch_video">Watch Video</span>
             </button>
             <a href="${hymn.youtube}" target="_blank" rel="noopener" 
-               class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1 rounded text-sm transition-colors">
+               class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1 rounded text-sm transition-colors" data-translate="open_youtube">
               Open in YouTube
             </a>
           </div>
@@ -96,6 +106,11 @@ function renderHymns(saved) {
     `;
     $list.append(hymnHtml);
   });
+
+  if (window.refreshPageTranslations) {
+    console.log("Calling refreshPageTranslations after rendering hymns");
+    window.refreshPageTranslations();
+  }
 }
 
 // Get all unique themes from readings
@@ -111,27 +126,43 @@ function getAllThemes() {
 
 // Render reading selection, grouped by type, with radio buttons
 function renderReadings(filterTheme = "", saved) {
+  console.log("renderReadings called with theme:", filterTheme);
   const $container = $('#reading-sections');
+  console.log("reading-sections element found:", $container.length);
+  if (!$container.length) return;
   $container.empty();
-  
+
+  if (!window.readings || !window.readings.length) {
+    console.warn("window.readings is empty or undefined");
+    $container.append('<p class="text-gray-500 italic">No readings available.</p>');
+    return;
+  }
+
+  console.log(`Rendering ${window.readings.length} readings...`);
+
   const byType = groupReadings(window.readings);
   Object.keys(byType).forEach(type => {
+    // Translate the type if possible
+    const translatedType = t(type.toLowerCase().replace(/\s+/g, '_')) || type;
+
     const $groupDiv = $(`
       <div class="reading-group mb-6">
-        <h4 class="text-lg font-semibold text-catholic-blue mb-3">${type}</h4>
+        <h4 class="text-lg font-semibold text-catholic-blue mb-3">${translatedType}</h4>
         <div class="space-y-3"></div>
       </div>
     `);
-    
+
     const $readingsContainer = $groupDiv.find('.space-y-3');
     const group = byType[type];
-    
+
     group.forEach(r => {
-      if (filterTheme && (!r.theme || !r.theme.includes(filterTheme))) return;
-      
+      // Robust theme check: r.theme could be an array OR a string
+      const readingThemes = Array.isArray(r.theme) ? r.theme : (r.theme ? [r.theme] : []);
+      if (filterTheme && !readingThemes.includes(filterTheme)) return;
+
       const id = `${type.replace(/\s+/g, "")}_${r.id}`;
       const checked = saved && saved.readingIds && saved.readingIds[type] === r.id;
-      
+
       const readingHtml = `
         <label class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
           <input type="radio" name="reading-${type}" value="${r.id}" ${checked ? "checked" : ""} class="mt-1">
@@ -139,18 +170,25 @@ function renderReadings(filterTheme = "", saved) {
             <div class="font-medium text-gray-900">${r.title} <span class="text-sm text-gray-500">(${r.ref})</span></div>
             <div class="text-sm text-gray-600 mb-2">${r.text.substring(0, 100)}...</div>
             <div class="flex flex-wrap gap-1">
-              ${(r.theme || []).map(theme => 
-                `<span class="bg-catholic-blue text-white px-2 py-1 rounded text-xs">${theme}</span>`
-              ).join('')}
+              ${readingThemes.map(theme =>
+        `<span class="bg-catholic-blue text-white px-2 py-1 rounded text-xs">${theme}</span>`
+      ).join('')}
             </div>
           </div>
         </label>
       `;
       $readingsContainer.append(readingHtml);
     });
-    
-    $container.append($groupDiv);
+
+    if ($readingsContainer.children().length > 0) {
+      $container.append($groupDiv);
+    }
   });
+
+  if (window.refreshPageTranslations) {
+    console.log("Calling refreshPageTranslations after rendering readings");
+    window.refreshPageTranslations();
+  }
 }
 
 // Populate theme filter dropdown
@@ -158,7 +196,7 @@ function renderThemeFilter() {
   const themes = getAllThemes();
   const $select = $('#theme-filter');
   $select.find('option:not(:first)').remove();
-  
+
   themes.forEach(t => {
     $select.append(`<option value="${t}">${t.charAt(0).toUpperCase() + t.slice(1)}</option>`);
   });
@@ -167,16 +205,16 @@ function renderThemeFilter() {
 // Gather selected hymns/readings and return as object
 function getSelections() {
   // Hymns
-  const hymnIdxs = $('input[name="hymn"]:checked').map(function() {
+  const hymnIdxs = $('input[name="hymn"]:checked').map(function () {
     return parseInt($(this).val(), 10);
   }).get();
   const hymns = hymnIdxs.map(idx => window.hymns[idx]);
-  
+
   // Readings (one per type)
   const readingSelections = {};
   const readingIds = {};
   const byType = groupReadings(window.readings);
-  
+
   Object.keys(byType).forEach(type => {
     const $sel = $(`input[name="reading-${type}"]:checked`);
     if ($sel.length) {
@@ -185,14 +223,14 @@ function getSelections() {
       readingIds[type] = $sel.val();
     }
   });
-  
+
   return { hymns, hymnIdxs, readings: readingSelections, readingIds };
 }
 
 function getSavedSelections() {
   const sel = loadSelections();
   if (!sel) return { hymns: [], hymnIdxs: [], readings: {}, readingIds: {} };
-  
+
   // Map indices to hymn objects for compatibility
   const hymns = (sel.hymns || []).map(idx => window.hymns[idx]);
   const readings = {};
@@ -200,13 +238,13 @@ function getSavedSelections() {
     const r = window.readings.find(rd => rd.id === sel.readings[type]);
     if (r) readings[type] = r;
   });
-  
+
   return { hymns, hymnIdxs: sel.hymns, readings, readingIds: sel.readings };
 }
 
 // Save on every selection
 function attachHymnListeners() {
-  $(document).on('change', 'input[name="hymn"]', function() {
+  $(document).on('change', 'input[name="hymn"]', function () {
     const selections = getSelections();
     saveSelections({
       hymns: selections.hymnIdxs,
@@ -217,7 +255,7 @@ function attachHymnListeners() {
 }
 
 function attachReadingListeners() {
-  $(document).on('change', 'input[type="radio"][name^="reading-"]', function() {
+  $(document).on('change', 'input[type="radio"][name^="reading-"]', function () {
     const selections = getSelections();
     saveSelections({
       hymns: selections.hymnIdxs,
@@ -229,11 +267,11 @@ function attachReadingListeners() {
 
 // Video modal functionality
 function attachVideoListeners() {
-  $(document).on('click', '.watch-video-btn', function() {
+  $(document).on('click', '.watch-video-btn', function () {
     const youtubeUrl = $(this).data('youtube');
     const title = $(this).data('title');
     const videoId = youtubeUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)?.[1];
-    
+
     if (videoId) {
       $('#video-title').text(title);
       $('#video-container').html(`
@@ -247,14 +285,14 @@ function attachVideoListeners() {
       $('#video-modal').removeClass('hidden');
     }
   });
-  
-  $('#close-video').on('click', function() {
+
+  $('#close-video').on('click', function () {
     $('#video-modal').addClass('hidden');
     $('#video-container').empty();
   });
-  
+
   // Close modal when clicking outside
-  $('#video-modal').on('click', function(e) {
+  $('#video-modal').on('click', function (e) {
     if (e.target === this) {
       $(this).addClass('hidden');
       $('#video-container').empty();
@@ -264,7 +302,7 @@ function attachVideoListeners() {
 
 // Document preview functionality
 function attachDocumentListeners() {
-  $(document).on('click', '.download-btn', function() {
+  $(document).on('click', '.download-btn', function () {
     const type = $(this).data('type');
     const format = $(this).data('format');
     const template = document.getElementById(`${type}-template`);
@@ -287,8 +325,8 @@ function attachDocumentListeners() {
                 <p class="text-sm text-gray-600 mb-2">${reading.text.substring(0, 150)}...</p>
                 <div class="flex flex-wrap gap-1">
                   ${(reading.theme || []).map(theme =>
-                    `<span class="bg-catholic-blue text-white px-2 py-1 rounded text-xs">${theme}</span>`
-                  ).join('')}
+              `<span class="bg-catholic-blue text-white px-2 py-1 rounded text-xs">${theme}</span>`
+            ).join('')}
                 </div>
               </div>
             `;
@@ -304,12 +342,12 @@ function attachDocumentListeners() {
       const docContent = $('#document-content').html();
 
       if (format === 'pdf') {
-        $('#generate-document-pdf').off('click').on('click', function() {
+        $('#generate-document-pdf').off('click').on('click', function () {
           generateDocumentPDF(title, docContent, type);
         });
         $('#generate-document-pdf').text('Generate PDF');
       } else if (format === 'docx') {
-        $('#generate-document-pdf').off('click').on('click', function() {
+        $('#generate-document-pdf').off('click').on('click', function () {
           generateDocumentDOCX(type, title, docContent);
         });
         $('#generate-document-pdf').text('Generate DOCX');
@@ -317,12 +355,12 @@ function attachDocumentListeners() {
     }
   });
 
-  $('#close-document').on('click', function() {
+  $('#close-document').on('click', function () {
     $('#document-modal').addClass('hidden');
   });
-  
+
   // Close modal when clicking outside
-  $('#document-modal').on('click', function(e) {
+  $('#document-modal').on('click', function (e) {
     if (e.target === this) {
       $(this).addClass('hidden');
     }
@@ -377,7 +415,7 @@ function generateDocumentPDF(title, content, type) {
   // Add watermark to first page
   try {
     doc.addImage(watermarkSVG, 'SVG', 60, 100, 90, 90, 'watermark', 'NONE');
-  } catch(e) { /* fallback handled in _addPage */ }
+  } catch (e) { /* fallback handled in _addPage */ }
 
 
   // Convert HTML content to beautifully formatted text
@@ -428,35 +466,36 @@ function generateDocumentPDF(title, content, type) {
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(30, 58, 138);
+      doc.setFont('helvetica', 'bold');
       doc.text(element.textContent, 20, y);
-      y += 8;
+      y += 10;
       doc.setFontSize(11);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(0, 0, 0);
     } else if (tagName === 'UL') {
-      y += 3;
+      y += 4;
       element.querySelectorAll('li').forEach((li) => {
         y = _checkPageBreak(y);
-        doc.setFillColor(217, 119, 6); // Catholic gold
-        doc.circle(22, y - 1, 1.5, 'F');
+        doc.setFillColor(30, 58, 138); // Catholic blue instead of gold for bullets
+        doc.circle(22, y - 1, 1.2, 'F');
         doc.setTextColor(0, 0, 0);
         const lines = doc.splitTextToSize(li.textContent, 160);
         lines.forEach(line => {
           doc.text(line, 28, y);
-          y += 6;
+          y += 7; // Increased spacing
           y = _checkPageBreak(y);
         });
       });
-      y += 3;
+      y += 4;
     } else if (tagName === 'P') {
       y = _checkPageBreak(y);
       const lines = doc.splitTextToSize(element.textContent, 170);
       lines.forEach(line => {
         doc.text(line, 20, y);
-        y += 5;
+        y += 7; // Increased spacing
         y = _checkPageBreak(y);
       });
-      y += 3;
+      y += 4;
     } else {
       // Process child elements for other tags like DIV
       element.childNodes.forEach(child => {
@@ -559,9 +598,21 @@ function generateFullPlanningBooklet(outputType = 'save') {
   doc.setFont('helvetica', 'normal');
   doc.text(t('comprehensive_guide'), 105, 110, { align: "center" });
 
+  // Cover Image if provided
+  if (coverImage) {
+    try {
+      doc.addImage(coverImage, 'JPEG', 55, 120, 100, 100);
+      y = 230;
+    } catch (e) {
+      console.error("Cover image error:", e);
+      y = 140;
+    }
+  } else {
+    y = 140;
+  }
+
   // Contact Information on cover page
   const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
-  y = 140;
   if (contactInfo.phone || contactInfo.email || contactInfo.address || contactInfo.hours) {
     doc.setFillColor(124, 58, 237); // Catholic purple
     doc.rect(20, y - 5, 170, 8, 'F');
@@ -569,31 +620,42 @@ function generateFullPlanningBooklet(outputType = 'save') {
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(255, 255, 255);
     doc.text(t('contact_information'), 105, y, { align: 'center' });
-    y += 12;
+    y += 15;
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(0, 0, 0);
 
     if (contactInfo.phone) {
-      doc.text(`📞 ${t('phone_number')}: ${contactInfo.phone}`, 25, y);
-      y += 5;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('phone_number')}:`, 25, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.phone, 55, y);
+      y += 7;
     }
     if (contactInfo.email) {
-      doc.text(`✉️ ${t('email_address')}: ${contactInfo.email}`, 25, y);
-      y += 5;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('email_address')}:`, 25, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.email, 55, y);
+      y += 7;
     }
     if (contactInfo.address) {
-      const addressLines = doc.splitTextToSize(contactInfo.address, 160);
-      doc.text(`📍 ${t('address')}:`, 25, y);
+      const addressLines = doc.splitTextToSize(contactInfo.address, 130);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('address')}:`, 25, y);
+      doc.setFont('helvetica', 'normal');
       addressLines.forEach(line => {
-        doc.text(line, 35, y);
-        y += 5;
+        doc.text(line, 55, y);
+        y += 7;
       });
     }
     if (contactInfo.hours) {
-      doc.text(`🕒 ${t('office_hours')}: ${contactInfo.hours}`, 25, y);
-      y += 5;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('office_hours')}:`, 25, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.hours, 55, y);
+      y += 7;
     }
     y += 5;
   }
@@ -634,26 +696,44 @@ function generateFullPlanningBooklet(outputType = 'save') {
     doc.setTextColor(0, 0, 0);
 
     if (contactInfo.phone) {
-      y = _checkPageBreak(y); doc.text(`📞 ${t('phone_number')}: ${contactInfo.phone}`, 20, y); y += 6;
+      y = _checkPageBreak(y);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('phone_number')}:`, 20, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.phone, 55, y);
+      y += 8;
     }
     if (contactInfo.email) {
-      y = _checkPageBreak(y); doc.text(`✉️ ${t('email_address')}: ${contactInfo.email}`, 20, y); y += 6;
+      y = _checkPageBreak(y);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('email_address')}:`, 20, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.email, 55, y);
+      y += 8;
     }
     if (contactInfo.address) {
       y = _checkPageBreak(y);
-      const addressLines = doc.splitTextToSize(contactInfo.address, 170);
-      doc.text(`📍 ${t('address')}:`, 20, y);
+      const addressLines = doc.splitTextToSize(contactInfo.address, 130);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('address')}:`, 20, y);
+      doc.setFont('helvetica', 'normal');
       addressLines.forEach(line => {
-        doc.text(line, 30, y);
-        y += 6;
+        doc.text(line, 55, y);
+        y += 8;
         y = _checkPageBreak(y);
       });
     }
     if (contactInfo.hours) {
-      y = _checkPageBreak(y); doc.text(`🕒 ${t('office_hours')}: ${contactInfo.hours}`, 20, y); y += 6;
+      y = _checkPageBreak(y);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${t('office_hours')}:`, 20, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(contactInfo.hours, 55, y);
+      y += 8;
     }
-    y += 8;
+    y += 4;
   }
+
 
   // Order of Service Section
   y = _checkPageBreak(y);
@@ -787,7 +867,7 @@ function generateFullPlanningBooklet(outputType = 'save') {
   if (readingTypes.length === 0) {
     y = _checkPageBreak(y);
     doc.text(t('no_readings_selected'), 20, y);
-    y+= 7;
+    y += 7;
   } else {
     readingTypes.forEach(type => {
       const reading = readings[type];
@@ -889,7 +969,7 @@ async function displayDefaultBooklet() {
 
 // Reset functionality
 function attachResetListener() {
-  $('#reset-app').on('click', function(e) {
+  $('#reset-app').on('click', function (e) {
     e.preventDefault();
     clearSelections();
     renderHymns();
@@ -903,19 +983,19 @@ function attachResetListener() {
 // Church customization functionality
 function attachChurchCustomizationListeners() {
   // Cover image change
-  $('#change-cover-image').on('click', function() {
+  $('#change-cover-image').on('click', function () {
     $('#cover-image-input').click();
   });
-  
-  $('#cover-image-preview').on('click', function() {
+
+  $('#cover-image-preview').on('click', function () {
     $('#cover-image-input').click();
   });
-  
-  $('#cover-image-input').on('change', function(e) {
+
+  $('#cover-image-input').on('change', function (e) {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         $('#cover-image-preview').html(`
           <img src="${e.target.result}" alt="Cover Image" class="w-full h-full object-cover rounded-lg">
         `);
@@ -926,19 +1006,19 @@ function attachChurchCustomizationListeners() {
       reader.readAsDataURL(file);
     }
   });
-  
+
   // Save church name to localStorage
-  $('#church-name').on('input', function() {
+  $('#church-name').on('input', function () {
     localStorage.setItem('church-name', $(this).val());
     displayDefaultBooklet();
   });
-  
+
   // Load saved church name
   const savedChurchName = localStorage.getItem('church-name');
   if (savedChurchName) {
     $('#church-name').val(savedChurchName);
   }
-  
+
   // Check URL parameters for church customization
   const urlParams = new URLSearchParams(window.location.search);
   const urlChurchName = urlParams.get('church_name');
@@ -951,23 +1031,23 @@ function attachChurchCustomizationListeners() {
 // Contact customization functionality
 function attachContactCustomizationListeners() {
   // Toggle edit mode
-  $('#toggle-contact-edit').on('click', function() {
+  $('#toggle-contact-edit').on('click', function () {
     $('#contact-view-mode').addClass('hidden');
     $('#contact-edit-mode').removeClass('hidden');
     $(this).text(t('editing'));
   });
-  
+
   // Cancel edit
-  $('#cancel-contact-edit').on('click', function() {
+  $('#cancel-contact-edit').on('click', function () {
     $('#contact-edit-mode').addClass('hidden');
     $('#contact-view-mode').removeClass('hidden');
     $('#toggle-contact-edit').text(t('customize'));
     // Reset form to current values
     loadContactInfo();
   });
-  
+
   // Save contact info
-  $('#save-contact-info').on('click', function() {
+  $('#save-contact-info').on('click', function () {
     const contactInfo = {
       description: $('#contact-description-input').val(),
       phone: $('#contact-phone-input').val(),
@@ -975,18 +1055,18 @@ function attachContactCustomizationListeners() {
       address: $('#contact-address-input').val(),
       hours: $('#contact-hours-input').val()
     };
-    
+
     // Save to localStorage
     localStorage.setItem('contact-info', JSON.stringify(contactInfo));
-    
+
     // Update view mode
     updateContactDisplay(contactInfo);
-    
+
     // Switch back to view mode
     $('#contact-edit-mode').addClass('hidden');
     $('#contact-view-mode').removeClass('hidden');
     $('#toggle-contact-edit').text(t('customize'));
-    
+
     // Show success message
     $('#pdf-status').text(t('contact_updated')).fadeIn();
     setTimeout(() => {
@@ -996,47 +1076,78 @@ function attachContactCustomizationListeners() {
   });
 }
 
+// Helper to parse HTML to docx.js elements
+function parseHTMLtoDocxElements(htmlContent) {
+  const { Paragraph, TextRun, HeadingLevel } = window.docx;
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = htmlContent;
+  const elements = [];
+
+  const processNode = (node) => {
+    if (node.nodeType === 3) { // Text node
+      const text = node.textContent.trim();
+      if (text) {
+        elements.push(new Paragraph({
+          children: [new TextRun(text)]
+        }));
+      }
+    } else if (node.nodeType === 1) { // Element node
+      const tagName = node.tagName;
+      if (tagName === 'H2' || tagName === 'H3' || tagName === 'H4') {
+        const level = tagName === 'H2' ? HeadingLevel.HEADING_1 : (tagName === 'H3' ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3);
+        elements.push(new Paragraph({
+          text: node.textContent,
+          heading: level,
+          spacing: { before: 240, after: 120 }
+        }));
+      } else if (tagName === 'P') {
+        elements.push(new Paragraph({
+          children: [new TextRun(node.textContent)],
+          spacing: { after: 120 }
+        }));
+      } else if (tagName === 'UL') {
+        node.querySelectorAll('li').forEach(li => {
+          elements.push(new Paragraph({
+            text: li.textContent,
+            bullet: { level: 0 },
+            spacing: { after: 80 }
+          }));
+        });
+      } else if (tagName === 'DIV' || tagName === 'SECTION') {
+        Array.from(node.childNodes).forEach(child => processNode(child));
+      }
+    }
+  };
+
+  Array.from(tempDiv.childNodes).forEach(child => processNode(child));
+  return elements;
+}
+
 // Generate DOCX for individual documents
 function generateDocumentDOCX(type, title, content) {
-  // Check if docx library is available
   if (!window.docx) {
-    alert('DOCX generation is not available. Please try again in a few moments.');
+    alert(t('docx_generation_not_available'));
     return;
   }
 
-  const tempDiv = document.createElement('div');
-  tempDiv.innerHTML = content;
+  const { Document, Paragraph, TextRun, HeadingLevel, Packer } = window.docx;
 
-  const doc = new window.docx.Document({
+  const doc = new Document({
     sections: [{
       properties: {},
       children: [
-        new window.docx.Paragraph({
-          children: [
-            new window.docx.TextRun({
-              text: title,
-              bold: true,
-              size: 32
-            })
-          ],
+        new Paragraph({
+          text: title,
+          heading: HeadingLevel.HEADING_1,
           spacing: { after: 400 }
         }),
-        new window.docx.Paragraph({
-          children: [
-            new window.docx.TextRun({
-              text: tempDiv.textContent.replace(/<[^>]*>/g, ''), // Basic HTML tag removal
-              size: 24
-            })
-          ]
-        })
+        ...parseHTMLtoDocxElements(content)
       ]
     }]
   });
-  
-  // Generate and save the document
-  window.docx.Packer.toBlob(doc).then(blob => {
-    const fileName = `${type}_document.docx`;
-    saveAs(blob, fileName);
+
+  Packer.toBlob(doc).then(blob => {
+    saveAs(blob, `${type}_document.docx`);
   });
 }
 
@@ -1045,68 +1156,96 @@ function generateFullPlanningBookletDOCX() {
   const { hymns, readings } = getSelections();
   const churchName = $('#church-name').val() || t('church_name');
   const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
+  const coverImage = window.coverImageData;
 
   if (!window.docx) {
     alert(t('docx_generation_not_available'));
     return;
   }
 
-  const { Paragraph, TextRun, HeadingLevel, AlignmentType, ShadingType, Packer } = window.docx;
+  const { Paragraph, TextRun, HeadingLevel, AlignmentType, ShadingType, Packer, ImageRun, Document, PageBreak } = window.docx;
 
   const CATHOLIC_BLUE = "1e3a8a";
   const CATHOLIC_PURPLE = "7c3aed";
   const CATHOLIC_GOLD = "d97706";
   const WHITE = "FFFFFF";
-  const BLACK = "000000";
   const GREY = "808080";
 
   const docChildren = [];
 
   // Helper to create a shaded title paragraph
   const createSectionTitle = (text, color) => new Paragraph({
-    children: [new TextRun({ text, bold: true, size: 32, color: WHITE })],
+    children: [new TextRun({ text, bold: true, size: 36, color: WHITE })],
     shading: { type: ShadingType.CLEAR, fill: color },
     spacing: { before: 400, after: 200 },
+    alignment: AlignmentType.CENTER
   });
 
   // --- Cover Page ---
   docChildren.push(
-    new Paragraph({ text: churchName, heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
     new Paragraph({
-      children: [new TextRun({ text: t('funeral_planning_booklet'), bold: true, size: 48, color: CATHOLIC_BLUE })],
       alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: churchName, bold: true, size: 48, color: CATHOLIC_BLUE })],
+      spacing: { before: 800, after: 400 }
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: t('funeral_planning_booklet'), bold: true, size: 36, color: CATHOLIC_PURPLE })],
       spacing: { after: 200 }
     }),
     new Paragraph({
-      children: [new TextRun({ text: t('comprehensive_guide'), size: 28, italics: true, color: GREY })],
       alignment: AlignmentType.CENTER,
-      spacing: { after: 800 }
+      children: [new TextRun({ text: t('comprehensive_guide'), size: 24, italics: true, color: GREY })],
+      spacing: { after: 600 }
     })
   );
 
-  if (contactInfo.phone || contactInfo.email || contactInfo.address || contactInfo.hours) {
-    docChildren.push(createSectionTitle(t('contact_information'), CATHOLIC_PURPLE));
-    if (contactInfo.phone) docChildren.push(new Paragraph({ text: `📞 ${t('phone_number')}: ${contactInfo.phone}` }));
-    if (contactInfo.email) docChildren.push(new Paragraph({ text: `✉️ ${t('email_address')}: ${contactInfo.email}` }));
-    if (contactInfo.address) docChildren.push(new Paragraph({ text: `📍 ${t('address')}: ${contactInfo.address}` }));
-    if (contactInfo.hours) docChildren.push(new Paragraph({ text: `🕒 ${t('office_hours')}: ${contactInfo.hours}` }));
+  // Add cover image if exists
+  if (coverImage) {
+    docChildren.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new ImageRun({
+          data: coverImage.split(',')[1],
+          transformation: { width: 300, height: 300 },
+        }),
+      ],
+      spacing: { after: 600 }
+    }));
   }
-  docChildren.push(new Paragraph({ children: [new TextRun({ text: '', break: 1 })] })); // Page break
+
+  if (contactInfo.phone || contactInfo.email || contactInfo.address || contactInfo.hours) {
+    docChildren.push(
+      new Paragraph({ text: t('contact_information'), bold: true, size: 28, spacing: { before: 200, after: 100 } })
+    );
+    if (contactInfo.phone) docChildren.push(new Paragraph({ children: [new TextRun({ text: `${t('phone_number')}: `, bold: true }), new TextRun(contactInfo.phone)] }));
+    if (contactInfo.email) docChildren.push(new Paragraph({ children: [new TextRun({ text: `${t('email_address')}: `, bold: true }), new TextRun(contactInfo.email)] }));
+    if (contactInfo.address) {
+      docChildren.push(new Paragraph({ children: [new TextRun({ text: `${t('address')}: `, bold: true })] }));
+      contactInfo.address.split('\n').forEach(line => {
+        docChildren.push(new Paragraph({ text: line, indent: { left: 400 } }));
+      });
+    }
+    if (contactInfo.hours) docChildren.push(new Paragraph({ children: [new TextRun({ text: `${t('office_hours')}: `, bold: true }), new TextRun(contactInfo.hours)] }));
+  }
+
+  docChildren.push(new Paragraph({ children: [new PageBreak()] }));
 
   // --- Order of Service ---
   docChildren.push(createSectionTitle(t('order_of_service'), CATHOLIC_PURPLE));
-  const createServiceList = (title, items) => {
-    docChildren.push(new Paragraph({ text: title, heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 100 } }));
+
+  const addServiceOutline = (title, items) => {
+    docChildren.push(new Paragraph({ text: title, heading: HeadingLevel.HEADING_1, spacing: { before: 400, after: 200 }, color: CATHOLIC_BLUE }));
     items.forEach(item => {
       docChildren.push(new Paragraph({
         text: item.text,
         bullet: { level: item.level },
-        style: "ListParagraph"
+        spacing: { before: 100 }
       }));
     });
   };
 
-  createServiceList(t('funeral_mass_full_service'), [
+  addServiceOutline(t('funeral_mass_full_service'), [
     { text: t('reception_of_body'), level: 0 }, { text: t('opening_prayer'), level: 0 }, { text: t('liturgy_of_the_word'), level: 0 },
     { text: t('first_reading'), level: 1 }, { text: t('responsorial_psalm'), level: 1 }, { text: t('second_reading'), level: 1 },
     { text: t('gospel_acclamation'), level: 1 }, { text: t('gospel_reading'), level: 1 }, { text: t('homily'), level: 1 },
@@ -1114,70 +1253,63 @@ function generateFullPlanningBookletDOCX() {
     { text: t('communion'), level: 1 }, { text: t('final_commendation'), level: 0 }, { text: t('procession_to_committal'), level: 0 }
   ]);
 
-  createServiceList(t('funeral_service_without_eucharist'), [
-     { text: t('reception_of_body'), level: 0 }, { text: t('opening_prayer'), level: 0 }, { text: t('liturgy_of_the_word'), level: 0 },
-     { text: t('first_reading'), level: 1 }, { text: t('responsorial_psalm'), level: 1 }, { text: t('second_reading'), level: 1 },
-     { text: t('gospel_acclamation'), level: 1 }, { text: t('gospel_reading'), level: 1 }, { text: t('homily'), level: 1 },
-     { text: t('final_commendation'), level: 0 }, { text: t('procession_to_committal'), level: 0 }
-  ]);
-  
-  createServiceList(t('vigil_service_evening_before'), [
-      { text: t('opening_prayer'), level: 0 }, { text: t('scripture_reading'), level: 0 }, { text: t('responsorial_psalm'), level: 0 },
-      { text: t('gospel_reading'), level: 0 }, { text: t('homily_or_reflection'), level: 0 }, { text: t('intercessions'), level: 0 },
-      { text: t('lords_prayer'), level: 0 }, { text: t('final_blessing'), level: 0 }
+  addServiceOutline(t('funeral_service_without_eucharist'), [
+    { text: t('reception_of_body'), level: 0 }, { text: t('opening_prayer'), level: 0 }, { text: t('liturgy_of_the_word'), level: 0 },
+    { text: t('first_reading'), level: 1 }, { text: t('responsorial_psalm'), level: 1 }, { text: t('second_reading'), level: 1 },
+    { text: t('gospel_acclamation'), level: 1 }, { text: t('gospel_reading'), level: 1 }, { text: t('homily'), level: 1 },
+    { text: t('final_commendation'), level: 0 }, { text: t('procession_to_committal'), level: 0 }
   ]);
 
-  // --- Hymns ---
+  addServiceOutline(t('vigil_service_evening_before'), [
+    { text: t('opening_prayer'), level: 0 }, { text: t('scripture_reading'), level: 0 }, { text: t('responsorial_psalm'), level: 0 },
+    { text: t('gospel_reading'), level: 0 }, { text: t('homily_or_reflection'), level: 0 }, { text: t('intercessions'), level: 0 },
+    { text: t('lords_prayer'), level: 0 }, { text: t('final_blessing'), level: 0 }
+  ]);
+
+  docChildren.push(new Paragraph({ children: [new PageBreak()] }));
+
+  // --- Selections Section ---
+  docChildren.push(createSectionTitle(t('hymn_selection'), CATHOLIC_GOLD));
   if (hymns.length > 0) {
-    docChildren.push(createSectionTitle(t('selected_hymns'), CATHOLIC_GOLD));
     hymns.forEach(hymn => {
-      docChildren.push(new Paragraph({ text: hymn.title, heading: HeadingLevel.HEADING_2, style: "ListParagraph" }));
-      docChildren.push(new Paragraph({ text: hymn.description, style: "ListParagraph", indent: { left: 720 } }));
+      docChildren.push(new Paragraph({ text: hymn.title, heading: HeadingLevel.HEADING_2, spacing: { before: 200 } }));
+      docChildren.push(new Paragraph({ text: hymn.lyrics, italics: true, indent: { left: 400 }, spacing: { after: 200 } }));
     });
+  } else {
+    docChildren.push(new Paragraph({ text: t('no_hymns_selected'), italics: true }));
   }
 
-  // --- Readings ---
+  docChildren.push(createSectionTitle(t('reading_selection'), CATHOLIC_BLUE));
   const readingTypes = Object.keys(readings);
   if (readingTypes.length > 0) {
-    docChildren.push(createSectionTitle(t('selected_readings'), CATHOLIC_BLUE));
     readingTypes.forEach(type => {
       const reading = readings[type];
-      docChildren.push(new Paragraph({ text: `${t(type.toLowerCase().replace(/\s/g, '_'))}: ${reading.title} (${reading.ref})`, heading: HeadingLevel.HEADING_2 }));
+      docChildren.push(new Paragraph({ text: `${t(type.toLowerCase().replace(/\s/g, '_'))}: ${reading.title}`, heading: HeadingLevel.HEADING_2, spacing: { before: 200 } }));
+      docChildren.push(new Paragraph({ text: reading.ref, bold: true, indent: { left: 400 } }));
       reading.text.split('\n').forEach(line => {
-        docChildren.push(new Paragraph({ text: line, indent: { left: 720 } }));
+        docChildren.push(new Paragraph({ text: line, indent: { left: 400 }, spacing: { after: 100 } }));
       });
     });
+  } else {
+    docChildren.push(new Paragraph({ text: t('no_readings_selected'), italics: true }));
   }
 
-  const doc = new docx.Document({
-    styles: {
-        paragraphStyles: [{
-            id: "ListParagraph",
-            name: "List Paragraph",
-            basedOn: "Normal",
-            next: "Normal",
-            quickFormat: true,
-            run: { size: 24 },
-            paragraph: { spacing: { after: 100 } },
-        }],
-    },
+  const doc = new Document({
     sections: [{
       properties: {},
-      children: docChildren,
-    }],
+      children: docChildren
+    }]
   });
 
   Packer.toBlob(doc).then(blob => {
-    saveAs(blob, `funeral-booklet-${churchName.replace(/\s+/g, '-')}.docx`);
-    $('#pdf-status').text(t('docx_generated')).fadeIn();
-    setTimeout(() => { $('#pdf-status').fadeOut(); }, 3000);
+    saveAs(blob, `${churchName.replace(/\s/g, '_')}_Planning_Booklet.docx`);
   });
 }
 
 // Load contact information from localStorage or URL parameters
 function loadContactInfo() {
   let contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
-  
+
   // Check URL parameters for contact info
   const urlParams = new URLSearchParams(window.location.search);
   const urlContactInfo = {
@@ -1187,17 +1319,17 @@ function loadContactInfo() {
     address: urlParams.get('contact_address'),
     hours: urlParams.get('contact_hours')
   };
-  
+
   // Merge URL parameters with saved info (URL takes precedence)
   contactInfo = { ...contactInfo, ...urlContactInfo };
-  
+
   // Set form values
   $('#contact-description-input').val(contactInfo.description || 'For specific guidance on Catholic funeral planning, please contact your local parish priest or funeral coordinator.');
   $('#contact-phone-input').val(contactInfo.phone || '');
   $('#contact-email-input').val(contactInfo.email || '');
   $('#contact-address-input').val(contactInfo.address || '');
   $('#contact-hours-input').val(contactInfo.hours || '');
-  
+
   // Update display
   updateContactDisplay(contactInfo);
 }
@@ -1205,25 +1337,25 @@ function loadContactInfo() {
 // Update contact display
 function updateContactDisplay(contactInfo) {
   $('#contact-description').text(contactInfo.description || 'For specific guidance on Catholic funeral planning, please contact your local parish priest or funeral coordinator.');
-  
+
   if (contactInfo.phone) {
     $('#contact-phone').html(`📞 <a href="tel:${contactInfo.phone}" class="hover:text-blue-800">${contactInfo.phone}</a>`);
   } else {
     $('#contact-phone').html('');
   }
-  
+
   if (contactInfo.email) {
     $('#contact-email').html(`✉️ <a href="mailto:${contactInfo.email}" class="hover:text-blue-800">${contactInfo.email}</a>`);
   } else {
     $('#contact-email').html('');
   }
-  
+
   if (contactInfo.address) {
     $('#contact-address').html(`📍 ${contactInfo.address}`);
   } else {
     $('#contact-address').html('');
   }
-  
+
   if (contactInfo.hours) {
     $('#contact-hours').html(`🕒 ${contactInfo.hours}`);
   } else {
@@ -1233,7 +1365,7 @@ function updateContactDisplay(contactInfo) {
 
 // Smooth scrolling navigation
 function attachNavigationListeners() {
-  $('a[href^="#"]').on('click', function(e) {
+  $('a[href^="#"]').on('click', function (e) {
     e.preventDefault();
     const target = $(this.getAttribute('href'));
     if (target.length) {
@@ -1242,17 +1374,17 @@ function attachNavigationListeners() {
       }, 800);
     }
   });
-  
+
   // Mobile menu toggle
-  $('#mobile-menu-btn').on('click', function() {
+  $('#mobile-menu-btn').on('click', function () {
     $('#mobile-menu').toggleClass('hidden');
   });
 }
 
 // Initialize the application
-$(document).ready(function() {
+$(document).ready(function () {
   const saved = getSavedSelections();
-  
+
   renderHymns(saved);
   renderThemeFilter();
   renderReadings("", saved);
@@ -1266,11 +1398,11 @@ $(document).ready(function() {
   attachChurchCustomizationListeners();
   attachContactCustomizationListeners();
 
-  $('#download-pdf').on('click', function() { generateFullPlanningBooklet('save'); });
+  $('#download-pdf').on('click', function () { generateFullPlanningBooklet('save'); });
   $('#download-docx').on('click', generateFullPlanningBookletDOCX);
-  
+
   // Theme filter change
-  $('#theme-filter').on('change', function() {
+  $('#theme-filter').on('change', function () {
     const currentSelections = getSavedSelections();
     renderReadings($(this).val(), currentSelections);
     // Re-attach listeners after re-rendering
@@ -1285,7 +1417,7 @@ $(document).ready(function() {
       });
     }
   });
-  
+
   // Initialize with semantic theme analysis if compromise.js is available
   if (window.nlp) {
     // Enhance existing readings with semantic analysis
@@ -1330,7 +1462,7 @@ $(document).ready(function() {
   }
 
   // Button clicks
-  $('.service-type-btn').on('click', function() {
+  $('.service-type-btn').on('click', function () {
     const serviceType = $(this).data('service');
     const serviceIndex = services.indexOf(serviceType);
     if (serviceIndex !== -1) {
@@ -1339,7 +1471,7 @@ $(document).ready(function() {
   });
 
   // Dot clicks
-  $('.carousel-dot').on('click', function() {
+  $('.carousel-dot').on('click', function () {
     const serviceType = $(this).data('service');
     const serviceIndex = services.indexOf(serviceType);
     if (serviceIndex !== -1) {
@@ -1372,21 +1504,21 @@ $(document).ready(function() {
   });
 
   // Download button hover functionality
-  $('.download-btn').each(function() {
+  $('.download-btn').each(function () {
     const $button = $(this);
     const $dropdown = $button.closest('.flex').find('.relative');
 
-    $dropdown.on('mouseenter', function() {
+    $dropdown.on('mouseenter', function () {
       $(this).find('.absolute').removeClass('hidden');
     });
 
-    $dropdown.on('mouseleave', function() {
+    $dropdown.on('mouseleave', function () {
       $(this).find('.absolute').addClass('hidden');
     });
   });
 
   // Update download button text when format changes
-  $(document).on('click', '.download-btn', function() {
+  $(document).on('click', '.download-btn', function () {
     const format = $(this).data('format');
     const $mainButton = $(this).closest('.flex').find('.download-btn').first();
 
@@ -1397,7 +1529,7 @@ $(document).ready(function() {
     }
   });
 
-  urlGenButton.on('click', function() {
+  urlGenButton.on('click', function () {
     const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
     const churchName = $('#church-name').val();
 
