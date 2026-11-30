@@ -1,71 +1,153 @@
 const watermarkSVG = '<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M40,0 L60,0 L60,40 L100,40 L100,60 L60,60 L60,100 L40,100 L40,60 L0,60 L0,40 L40,40 Z" fill="#EAEAEA"/></svg>';
 
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+function showStatus(message, isError = false) {
+  const $status = $('#pdf-status');
+  if (!$status.length) {
+    if (isError) {
+      console.error(message);
+    } else {
+      console.log(message);
+    }
+    return;
+  }
+
+  $status
+    .stop(true, true)
+    .text(message)
+    .removeClass('text-red-600 text-green-600')
+    .addClass(isError ? 'text-red-600' : 'text-green-600')
+    .fadeIn();
+
+  setTimeout(() => {
+    $status.fadeOut();
+  }, isError ? 5000 : 3000);
+}
+
+function getStoredObject(key, fallback = {}) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    console.warn(`Could not parse localStorage key: ${key}`, error);
+    return fallback;
+  }
+}
+
+function setStoredObject(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn(`Could not save localStorage key: ${key}`, error);
+    showStatus(t('storage_error'), true);
+    return false;
+  }
+}
+
+function isValidEmail(email) {
+  return window.PlannerLogic ? window.PlannerLogic.isValidEmail(email) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPhone(phone) {
+  return window.PlannerLogic ? window.PlannerLogic.isValidPhone(phone) : /^[+0-9()\-\s]{6,}$/.test(phone);
 }
 
 // Utility: Group readings by type
 function groupReadings(readings) {
-  const groups = {};
-  readings.forEach(r => {
-    if (!groups[r.type]) groups[r.type] = [];
-    groups[r.type].push(r);
-  });
-  return groups;
+  return window.PlannerLogic ? window.PlannerLogic.groupReadings(readings) : (() => {
+    const groups = {};
+    (Array.isArray(readings) ? readings : []).forEach(r => {
+      if (!groups[r.type]) groups[r.type] = [];
+      groups[r.type].push(r);
+    });
+    return groups;
+  })();
 }
 
 // LocalStorage helpers
-const LS_KEY = "funeral-planner-v1";
+const LS_KEY = window.PlannerStorage ? window.PlannerStorage.STORAGE_KEY : "funeral-planner-v1";
 function saveSelections(selections) {
+  if (window.PlannerStorage) {
+    const saved = window.PlannerStorage.saveSelections(selections);
+    if (!saved) {
+      console.warn('Failed to save selections');
+      showStatus(t('storage_error'), true);
+    }
+    return saved;
+  }
+
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(selections));
-  } catch (e) { }
+    return true;
+  } catch (error) {
+    console.warn('Failed to save selections', error);
+    showStatus(t('storage_error'), true);
+    return false;
+  }
 }
 function loadSelections() {
+  if (window.PlannerStorage) {
+    const state = window.PlannerStorage.loadSelections();
+    return state && state.data ? state.data : null;
+  }
+
   try {
     const d = localStorage.getItem(LS_KEY);
     return d ? JSON.parse(d) : null;
-  } catch (e) { return null; }
+  } catch (error) {
+    console.warn('Failed to load selections', error);
+    return null;
+  }
 }
 function clearSelections() {
+  if (window.PlannerStorage) {
+    return window.PlannerStorage.clearSelections();
+  }
+
   try {
     localStorage.removeItem(LS_KEY);
-  } catch (e) { }
+    return true;
+  } catch (error) {
+    console.warn('Failed to clear selections', error);
+    return false;
+  }
 }
 
 // Semantic theme analysis using compromise.js
 function analyzeThemes(text) {
-  if (!window.nlp) return [];
+  return window.PlannerLogic ? window.PlannerLogic.analyzeThemes(text) : (() => {
+    if (!window.nlp) return [];
 
-  const doc = window.nlp(text);
-  const nouns = doc.nouns().out('array');
-  const verbs = doc.verbs().out('array');
-  const adjectives = doc.adjectives().out('array');
+    const doc = window.nlp(text);
+    const nouns = doc.nouns().out('array');
+    const verbs = doc.verbs().out('array');
+    const adjectives = doc.adjectives().out('array');
+    void nouns; void verbs; void adjectives;
 
-  // Extract key themes based on common funeral-related terms
-  const themes = [];
-  const textLower = text.toLowerCase();
+    const themes = [];
+    const textLower = text.toLowerCase();
 
-  if (textLower.includes('hope') || textLower.includes('resurrection') || textLower.includes('eternal')) {
-    themes.push('hope');
-  }
-  if (textLower.includes('comfort') || textLower.includes('peace') || textLower.includes('consolation')) {
-    themes.push('comfort');
-  }
-  if (textLower.includes('trust') || textLower.includes('faith') || textLower.includes('belief')) {
-    themes.push('trust');
-  }
-  if (textLower.includes('light') || textLower.includes('salvation') || textLower.includes('deliverance')) {
-    themes.push('light');
-  }
-  if (textLower.includes('blessed') || textLower.includes('kingdom') || textLower.includes('heaven')) {
-    themes.push('blessedness');
-  }
-  if (textLower.includes('baptism') || textLower.includes('buried') || textLower.includes('risen')) {
-    themes.push('resurrection');
-  }
+    if (textLower.includes('hope') || textLower.includes('resurrection') || textLower.includes('eternal')) {
+      themes.push('hope');
+    }
+    if (textLower.includes('comfort') || textLower.includes('peace') || textLower.includes('consolation')) {
+      themes.push('comfort');
+    }
+    if (textLower.includes('trust') || textLower.includes('faith') || textLower.includes('belief')) {
+      themes.push('trust');
+    }
+    if (textLower.includes('light') || textLower.includes('salvation') || textLower.includes('deliverance')) {
+      themes.push('light');
+    }
+    if (textLower.includes('blessed') || textLower.includes('kingdom') || textLower.includes('heaven')) {
+      themes.push('blessedness');
+    }
+    if (textLower.includes('baptism') || textLower.includes('buried') || textLower.includes('risen')) {
+      themes.push('resurrection');
+    }
 
-  return themes.length > 0 ? themes : ['general'];
+    return themes.length > 0 ? themes : ['general'];
+  })();
 }
 
 // Populate hymn list with checkboxes and video preview
@@ -115,13 +197,15 @@ function renderHymns(saved) {
 
 // Get all unique themes from readings
 function getAllThemes() {
-  const set = new Set();
-  window.readings.forEach(r => {
-    if (r.theme && Array.isArray(r.theme)) {
-      r.theme.forEach(t => set.add(t));
-    }
-  });
-  return Array.from(set).sort();
+  return window.PlannerLogic ? window.PlannerLogic.getAllThemes(window.readings) : (() => {
+    const set = new Set();
+    window.readings.forEach(r => {
+      if (r.theme && Array.isArray(r.theme)) {
+        r.theme.forEach(t => set.add(t));
+      }
+    });
+    return Array.from(set).sort();
+  })();
 }
 
 // Render reading selection, grouped by type, with radio buttons
@@ -369,6 +453,11 @@ function attachDocumentListeners() {
 
 // Generate beautiful PDF for specific documents with rich formatting
 function generateDocumentPDF(title, content, type) {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showStatus(t('preview_error'), true);
+    return;
+  }
+
   const doc = new window.jspdf.jsPDF();
   let y = 20;
 
@@ -530,14 +619,16 @@ function generateDocumentPDF(title, content, type) {
 
   // Show success message
   $('#document-modal').addClass('hidden');
-  $('#pdf-status').text(t('pdf_generated')).fadeIn();
-  setTimeout(() => {
-    $('#pdf-status').fadeOut();
-  }, 3000);
+  showStatus(t('pdf_generated'));
 }
 
 // Generate full planning booklet with cover page
 function generateFullPlanningBooklet(outputType = 'save') {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showStatus(t('preview_error'), true);
+    return null;
+  }
+
   const { hymns, readings } = getSelections();
   const churchName = $('#church-name').val() || t('church_name');
   const coverImage = window.coverImageData;
@@ -612,7 +703,7 @@ function generateFullPlanningBooklet(outputType = 'save') {
   }
 
   // Contact Information on cover page
-  const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
+  const contactInfo = getStoredObject('contact-info', {});
   if (contactInfo.phone || contactInfo.email || contactInfo.address || contactInfo.hours) {
     doc.setFillColor(124, 58, 237); // Catholic purple
     doc.rect(20, y - 5, 170, 8, 'F');
@@ -915,10 +1006,7 @@ function generateFullPlanningBooklet(outputType = 'save') {
 
   if (outputType === 'save') {
     doc.save(`${churchName.replace(/\s+/g, '-')}-funeral-planning-booklet.pdf`);
-    $('#pdf-status').text(t('full_planning_booklet_generated')).fadeIn();
-    setTimeout(() => {
-      $('#pdf-status').fadeOut();
-    }, 3000);
+    showStatus(t('full_planning_booklet_generated'));
   } else if (outputType === 'arraybuffer') {
     return doc.output('arraybuffer');
   } else {
@@ -1008,13 +1096,23 @@ function attachChurchCustomizationListeners() {
   });
 
   // Save church name to localStorage
-  $('#church-name').on('input', function () {
-    localStorage.setItem('church-name', $(this).val());
+  $('#church-name').on('input', function() {
+    try {
+      localStorage.setItem('church-name', $(this).val());
+    } catch (error) {
+      console.warn('Failed to save church name', error);
+      showStatus(t('storage_error'), true);
+    }
     displayDefaultBooklet();
   });
 
   // Load saved church name
-  const savedChurchName = localStorage.getItem('church-name');
+  let savedChurchName = null;
+  try {
+    savedChurchName = localStorage.getItem('church-name');
+  } catch (error) {
+    console.warn('Failed to load church name', error);
+  }
   if (savedChurchName) {
     $('#church-name').val(savedChurchName);
   }
@@ -1024,7 +1122,11 @@ function attachChurchCustomizationListeners() {
   const urlChurchName = urlParams.get('church_name');
   if (urlChurchName) {
     $('#church-name').val(urlChurchName);
-    localStorage.setItem('church-name', urlChurchName);
+    try {
+      localStorage.setItem('church-name', urlChurchName);
+    } catch (error) {
+      console.warn('Failed to persist church name from URL', error);
+    }
   }
 }
 
@@ -1047,18 +1149,33 @@ function attachContactCustomizationListeners() {
   });
 
   // Save contact info
-  $('#save-contact-info').on('click', function () {
+  $('#save-contact-info').on('click', function() {
+    const email = $('#contact-email-input').val().trim();
+    const phone = $('#contact-phone-input').val().trim();
+
+    if (email && !isValidEmail(email)) {
+      showStatus(t('invalid_contact_email'), true);
+      return;
+    }
+
+    if (phone && !isValidPhone(phone)) {
+      showStatus(t('invalid_contact_phone'), true);
+      return;
+    }
+
     const contactInfo = {
-      description: $('#contact-description-input').val(),
-      phone: $('#contact-phone-input').val(),
-      email: $('#contact-email-input').val(),
-      address: $('#contact-address-input').val(),
-      hours: $('#contact-hours-input').val()
+      description: $('#contact-description-input').val().trim(),
+      phone,
+      email,
+      address: $('#contact-address-input').val().trim(),
+      hours: $('#contact-hours-input').val().trim()
     };
 
     // Save to localStorage
-    localStorage.setItem('contact-info', JSON.stringify(contactInfo));
-
+    if (!setStoredObject('contact-info', contactInfo)) {
+      return;
+    }
+    
     // Update view mode
     updateContactDisplay(contactInfo);
 
@@ -1068,10 +1185,7 @@ function attachContactCustomizationListeners() {
     $('#toggle-contact-edit').text(t('customize'));
 
     // Show success message
-    $('#pdf-status').text(t('contact_updated')).fadeIn();
-    setTimeout(() => {
-      $('#pdf-status').fadeOut();
-    }, 2000);
+    showStatus(t('contact_updated'));
     displayDefaultBooklet();
   });
 }
@@ -1125,8 +1239,9 @@ function parseHTMLtoDocxElements(htmlContent) {
 
 // Generate DOCX for individual documents
 function generateDocumentDOCX(type, title, content) {
-  if (!window.docx) {
-    alert(t('docx_generation_not_available'));
+  // Check if docx library is available
+  if (!window.docx || !window.saveAs) {
+    showStatus(t('docx_generation_not_available'), true);
     return;
   }
 
@@ -1145,21 +1260,29 @@ function generateDocumentDOCX(type, title, content) {
       ]
     }]
   });
-
-  Packer.toBlob(doc).then(blob => {
-    saveAs(blob, `${type}_document.docx`);
-  });
+  
+  // Generate and save the document
+  window.docx.Packer.toBlob(doc)
+    .then(blob => {
+      const fileName = `${type}_document.docx`;
+      saveAs(blob, fileName);
+      showStatus(t('docx_generated'));
+    })
+    .catch((error) => {
+      console.error('DOCX generation failed', error);
+      showStatus(t('docx_generation_failed'), true);
+    });
 }
 
 // Generate DOCX for full planning booklet
 function generateFullPlanningBookletDOCX() {
   const { hymns, readings } = getSelections();
   const churchName = $('#church-name').val() || t('church_name');
-  const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
+  const contactInfo = getStoredObject('contact-info', {});
   const coverImage = window.coverImageData;
 
-  if (!window.docx) {
-    alert(t('docx_generation_not_available'));
+  if (!window.docx || !window.saveAs) {
+    showStatus(t('docx_generation_not_available'), true);
     return;
   }
 
@@ -1301,15 +1424,21 @@ function generateFullPlanningBookletDOCX() {
     }]
   });
 
-  Packer.toBlob(doc).then(blob => {
-    saveAs(blob, `${churchName.replace(/\s/g, '_')}_Planning_Booklet.docx`);
-  });
+  Packer.toBlob(doc)
+    .then(blob => {
+      saveAs(blob, `${churchName.replace(/\s/g, '_')}_Planning_Booklet.docx`);
+      showStatus(t('docx_generated'));
+    })
+    .catch((error) => {
+      console.error('Full DOCX generation failed', error);
+      showStatus(t('docx_generation_failed'), true);
+    });
 }
 
 // Load contact information from localStorage or URL parameters
 function loadContactInfo() {
-  let contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
-
+  let contactInfo = getStoredObject('contact-info', {});
+  
   // Check URL parameters for contact info
   const urlParams = new URLSearchParams(window.location.search);
   const urlContactInfo = {
@@ -1339,27 +1468,33 @@ function updateContactDisplay(contactInfo) {
   $('#contact-description').text(contactInfo.description || 'For specific guidance on Catholic funeral planning, please contact your local parish priest or funeral coordinator.');
 
   if (contactInfo.phone) {
-    $('#contact-phone').html(`📞 <a href="tel:${contactInfo.phone}" class="hover:text-blue-800">${contactInfo.phone}</a>`);
+    $('#contact-phone').removeAttr('data-translate').empty().append(
+      document.createTextNode('📞 '),
+      $('<a class="hover:text-blue-800"></a>').attr('href', `tel:${contactInfo.phone}`).text(contactInfo.phone)
+    );
   } else {
-    $('#contact-phone').html('');
+    $('#contact-phone').attr('data-translate', 'contact_view_phone').html(t('contact_view_phone'));
   }
 
   if (contactInfo.email) {
-    $('#contact-email').html(`✉️ <a href="mailto:${contactInfo.email}" class="hover:text-blue-800">${contactInfo.email}</a>`);
+    $('#contact-email').removeAttr('data-translate').empty().append(
+      document.createTextNode('✉️ '),
+      $('<a class="hover:text-blue-800"></a>').attr('href', `mailto:${contactInfo.email}`).text(contactInfo.email)
+    );
   } else {
-    $('#contact-email').html('');
+    $('#contact-email').attr('data-translate', 'contact_view_email').html(t('contact_view_email'));
   }
 
   if (contactInfo.address) {
-    $('#contact-address').html(`📍 ${contactInfo.address}`);
+    $('#contact-address').removeAttr('data-translate').text(`📍 ${contactInfo.address}`);
   } else {
-    $('#contact-address').html('');
+    $('#contact-address').attr('data-translate', 'contact_view_address').html(t('contact_view_address'));
   }
 
   if (contactInfo.hours) {
-    $('#contact-hours').html(`🕒 ${contactInfo.hours}`);
+    $('#contact-hours').removeAttr('data-translate').text(`🕒 ${contactInfo.hours}`);
   } else {
-    $('#contact-hours').html('');
+    $('#contact-hours').attr('data-translate', 'contact_view_hours').html(t('contact_view_hours'));
   }
 }
 
@@ -1529,8 +1664,8 @@ $(document).ready(function () {
     }
   });
 
-  urlGenButton.on('click', function () {
-    const contactInfo = JSON.parse(localStorage.getItem('contact-info') || '{}');
+  urlGenButton.on('click', function() {
+    const contactInfo = getStoredObject('contact-info', {});
     const churchName = $('#church-name').val();
 
     let customUrl = window.location.origin + window.location.pathname;
@@ -1554,10 +1689,7 @@ $(document).ready(function () {
 
     // Copy to clipboard
     navigator.clipboard.writeText(customUrl).then(() => {
-      $('#pdf-status').text(t('url_copied')).fadeIn();
-      setTimeout(() => {
-        $('#pdf-status').fadeOut();
-      }, 3000);
+      showStatus(t('url_copied'));
     }).catch(() => {
       // Fallback: show URL in alert
       alert('Custom URL:\n' + customUrl);
