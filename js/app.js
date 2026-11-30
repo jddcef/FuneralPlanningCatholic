@@ -1,4 +1,33 @@
-const watermarkSVG = '<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M40,0 L60,0 L60,40 L100,40 L100,60 L60,60 L60,100 L40,100 L40,60 L0,60 L0,40 L40,40 Z" fill="#EAEAEA"/></svg>';
+const WATERMARK_KEY = 'watermark-enabled';
+
+// Watermark is on unless the user has switched it off.
+function isWatermarkEnabled() {
+  try {
+    return localStorage.getItem(WATERMARK_KEY) !== 'false';
+  } catch (error) {
+    return true;
+  }
+}
+
+function setWatermarkEnabled(enabled) {
+  try {
+    localStorage.setItem(WATERMARK_KEY, enabled ? 'true' : 'false');
+  } catch (error) {
+    console.warn('Failed to save watermark setting', error);
+  }
+}
+
+// Light grey cross behind the page content, drawn as vector shapes
+// (jsPDF's addImage cannot take SVG). Call before drawing page content.
+function drawWatermark(doc) {
+  if (!isWatermarkEnabled()) return;
+  const x = 60, y = 100, size = 90, bar = size * 0.2;
+  doc.saveGraphicsState();
+  doc.setFillColor(234, 234, 234);
+  doc.rect(x + (size - bar) / 2, y, bar, size, 'F'); // vertical bar
+  doc.rect(x, y + (size - bar) / 2, size, bar, 'F'); // horizontal bar
+  doc.restoreGraphicsState();
+}
 
 function showStatus(message, isError = false) {
   const $status = $('#pdf-status');
@@ -52,6 +81,11 @@ function hymnSearchUrl(hymn) {
   return window.PlannerLogic
     ? window.PlannerLogic.hymnSearchUrl(hymn)
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${(hymn && hymn.title) || 'Catholic funeral'} hymn`)}`;
+}
+
+function hymnWordBlocks(hymn) {
+  if (window.PlannerLogic) return window.PlannerLogic.hymnWordBlocks(hymn);
+  return { copyrighted: true, blocks: [], firstLine: (hymn && hymn.firstLine) || '', credit: (hymn && hymn.copyright) || '' };
 }
 
 function isValidPhone(phone) {
@@ -474,22 +508,7 @@ function generateDocumentPDF(title, content, type) {
 
   const _addPage = () => {
     doc.addPage();
-    try {
-      doc.addImage(watermarkSVG, 'SVG', 60, 100, 90, 90, 'watermark', 'NONE');
-    } catch (e) {
-      // Fallback to text watermark if SVG fails
-      doc.saveGraphicsState();
-      let watermarkText = t('catholic_funeral_planner');
-      if (type === 'checklist') watermarkText = t('checklist_title');
-      else if (type === 'program') watermarkText = t('program_title');
-      else if (type === 'readings') watermarkText = t('readings_title');
-      else if (type === 'vigil') watermarkText = t('vigil_title_download');
-      doc.setFontSize(50);
-      doc.setTextColor(235, 235, 235);
-      doc.setFont('helvetica', 'bold');
-      doc.text(watermarkText, 105, 160, { align: 'center', angle: -45 });
-      doc.restoreGraphicsState();
-    }
+    drawWatermark(doc);
     return 20; // Return new y position
   };
 
@@ -513,9 +532,7 @@ function generateDocumentPDF(title, content, type) {
   y = 45;
 
   // Add watermark to first page
-  try {
-    doc.addImage(watermarkSVG, 'SVG', 60, 100, 90, 90, 'watermark', 'NONE');
-  } catch (e) { /* fallback handled in _addPage */ }
+  drawWatermark(doc);
 
 
   // Convert HTML content to beautifully formatted text
@@ -649,17 +666,7 @@ function generateFullPlanningBooklet(outputType = 'save') {
 
   const _addPage = () => {
     doc.addPage();
-    try {
-      doc.addImage(watermarkSVG, 'SVG', 60, 100, 90, 90, 'watermark', 'NONE');
-    } catch (e) {
-      // Fallback to text watermark if SVG fails
-      doc.saveGraphicsState();
-      doc.setFontSize(50);
-      doc.setTextColor(235, 235, 235);
-      doc.setFont('helvetica', 'bold');
-      doc.text(t('funeral_planning_booklet'), 105, 160, { align: 'center', angle: -45 });
-      doc.restoreGraphicsState();
-    }
+    drawWatermark(doc);
     return 20; // Return new y position
   };
 
@@ -944,6 +951,48 @@ function generateFullPlanningBooklet(outputType = 'save') {
         y += 5;
       });
 
+      // Hymn words (public domain) or copyright note
+      const words = hymnWordBlocks(hymn);
+      doc.setFontSize(11);
+      if (!words.copyrighted) {
+        words.blocks.forEach(block => {
+          y += 2;
+          const label = block.kind === 'refrain' ? `${t('hymn_refrain')}:` : `${block.number}.`;
+          doc.setFont('helvetica', block.kind === 'refrain' ? 'italic' : 'normal');
+          block.text.split('\n').forEach((line, lineIndex) => {
+            doc.splitTextToSize(line, 145).forEach((part, partIndex) => {
+              y = _checkPageBreak(y);
+              if (lineIndex === 0 && partIndex === 0) doc.text(label, 25, y);
+              doc.text(part, 40, y);
+              y += 5;
+            });
+          });
+        });
+        doc.setFont('helvetica', 'normal');
+      } else {
+        y += 2;
+        y = _checkPageBreak(y);
+        doc.setFont('helvetica', 'italic');
+        doc.text(`"${words.firstLine} ..."`, 25, y);
+        y += 5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.splitTextToSize(t('hymn_copyright_note'), 165).forEach(line => {
+          y = _checkPageBreak(y);
+          doc.text(line, 25, y);
+          y += 4.5;
+        });
+      }
+      if (words.credit) {
+        y += 1;
+        y = _checkPageBreak(y);
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text(words.credit, 25, y);
+        y += 5;
+      }
+
       doc.setTextColor(128, 128, 128);
       doc.setFontSize(10);
       y = _checkPageBreak(y);
@@ -1025,7 +1074,12 @@ function generateFullPlanningBooklet(outputType = 'save') {
   }
 }
 
+// Incremented on every preview request so an older, slower render can tell
+// it has been superseded and stop, instead of appending duplicate pages.
+let bookletPreviewRun = 0;
+
 async function displayDefaultBooklet() {
+  const run = ++bookletPreviewRun;
   const viewer = document.getElementById('pdf-viewer');
   if (!viewer || !window.pdfjsLib) {
     if (viewer) viewer.innerHTML = '<p>Preview is not available.</p>';
@@ -1038,8 +1092,9 @@ async function displayDefaultBooklet() {
     const pdfOutput = generateFullPlanningBooklet('arraybuffer');
     const loadingTask = pdfjsLib.getDocument({ data: pdfOutput });
     const pdf = await loadingTask.promise;
+    if (run !== bookletPreviewRun) return;
 
-    viewer.innerHTML = ''; // Clear loading message
+    const pages = document.createDocumentFragment();
     const scale = 1.2;
 
     // Render pages in spreads (2 pages side-by-side)
@@ -1058,10 +1113,14 @@ async function displayDefaultBooklet() {
         viewport: viewport
       };
       await page.render(renderContext).promise;
+      if (run !== bookletPreviewRun) return;
 
-      viewer.appendChild(canvas);
+      pages.appendChild(canvas);
     }
+
+    viewer.replaceChildren(pages);
   } catch (error) {
+    if (run !== bookletPreviewRun) return;
     viewer.innerHTML = `<div class="text-center p-8"><p class="text-red-600">${t('preview_error')}</p></div>`;
   }
 }
@@ -1116,6 +1175,14 @@ function attachChurchCustomizationListeners() {
     }
     displayDefaultBooklet();
   });
+
+  // Watermark on/off (affects PDF downloads and the booklet preview)
+  $('#watermark-toggle')
+    .prop('checked', isWatermarkEnabled())
+    .on('change', function () {
+      setWatermarkEnabled(this.checked);
+      displayDefaultBooklet();
+    });
 
   // Load saved church name
   let savedChurchName = null;
@@ -1407,7 +1474,37 @@ function generateFullPlanningBookletDOCX() {
   if (hymns.length > 0) {
     hymns.forEach(hymn => {
       docChildren.push(new Paragraph({ text: hymn.title, heading: HeadingLevel.HEADING_2, spacing: { before: 200 } }));
-      docChildren.push(new Paragraph({ text: hymn.lyrics, italics: true, indent: { left: 400 }, spacing: { after: 200 } }));
+      const words = hymnWordBlocks(hymn);
+      if (!words.copyrighted) {
+        words.blocks.forEach(block => {
+          const prefix = block.kind === 'refrain' ? `${t('hymn_refrain')}: ` : `${block.number}. `;
+          docChildren.push(new Paragraph({
+            indent: { left: 400 },
+            spacing: { after: 160 },
+            children: block.text.split('\n').map((line, i) => new TextRun({
+              text: i === 0 ? prefix + line : line,
+              italics: block.kind === 'refrain',
+              ...(i > 0 ? { break: 1 } : {})
+            }))
+          }));
+        });
+      } else {
+        docChildren.push(new Paragraph({
+          indent: { left: 400 },
+          children: [new TextRun({ text: `"${words.firstLine} ..."`, italics: true })]
+        }));
+        docChildren.push(new Paragraph({
+          indent: { left: 400 },
+          children: [new TextRun({ text: t('hymn_copyright_note'), size: 18, color: GREY })]
+        }));
+      }
+      if (words.credit) {
+        docChildren.push(new Paragraph({
+          indent: { left: 400 },
+          spacing: { after: 200 },
+          children: [new TextRun({ text: words.credit, size: 18, color: GREY })]
+        }));
+      }
     });
   } else {
     docChildren.push(new Paragraph({ text: t('no_hymns_selected'), italics: true }));

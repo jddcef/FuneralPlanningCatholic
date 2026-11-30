@@ -72,13 +72,38 @@
     return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
   }
 
+  // What a booklet should print for a hymn.
+  // Public-domain hymns: verses (refrain printed once, after verse 1) + credit.
+  // Copyrighted hymns: no verses, just the first line and copyright credit.
+  function hymnWordBlocks(hymn) {
+    const words = hymn && hymn.words;
+    if (!words || !Array.isArray(words.verses) || words.verses.length === 0) {
+      return {
+        copyrighted: true,
+        blocks: [],
+        firstLine: (hymn && hymn.firstLine) || '',
+        credit: (hymn && hymn.copyright) || ''
+      };
+    }
+
+    const blocks = [];
+    words.verses.forEach((text, index) => {
+      blocks.push({ kind: 'verse', number: index + 1, text });
+      if (index === 0 && words.refrain) {
+        blocks.push({ kind: 'refrain', text: words.refrain });
+      }
+    });
+    return { copyrighted: false, blocks, firstLine: hymn.firstLine || '', credit: words.credit || '' };
+  }
+
   const api = {
     groupReadings,
     analyzeThemes,
     getAllThemes,
     isValidEmail,
     isValidPhone,
-    hymnSearchUrl
+    hymnSearchUrl,
+    hymnWordBlocks
   };
 
   if (typeof module !== 'undefined' && module.exports) {

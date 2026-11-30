@@ -49,3 +49,36 @@ test('hymnSearchUrl builds an encoded YouTube search for the hymn title', () => 
   );
   assert.match(logic.hymnSearchUrl({}), /search_query=Catholic%20funeral%20hymn$/);
 });
+
+test('hymnWordBlocks returns verses with the refrain once after verse 1', () => {
+  const result = logic.hymnWordBlocks({
+    firstLine: 'Line one',
+    words: { credit: 'Words: Someone (1850)', refrain: 'R', verses: ['V1', 'V2'] }
+  });
+  assert.equal(result.copyrighted, false);
+  assert.deepEqual(result.blocks.map(b => b.kind), ['verse', 'refrain', 'verse']);
+  assert.deepEqual(result.blocks.map(b => b.text), ['V1', 'R', 'V2']);
+  assert.equal(result.credit, 'Words: Someone (1850)');
+});
+
+test('hymnWordBlocks marks hymns without public-domain words as copyrighted', () => {
+  const result = logic.hymnWordBlocks({ firstLine: 'Be not afraid', copyright: '© 1975 OCP' });
+  assert.equal(result.copyrighted, true);
+  assert.deepEqual(result.blocks, []);
+  assert.equal(result.credit, '© 1975 OCP');
+});
+
+test('every bundled hymn has printable words or a copyright credit', () => {
+  global.window = global;
+  delete require.cache[require.resolve('../js/hymns.js')];
+  require('../js/hymns.js');
+  assert.equal(window.hymns.length, 8);
+  window.hymns.forEach(hymn => {
+    const result = logic.hymnWordBlocks(hymn);
+    assert.ok(result.credit, `${hymn.title} needs a credit or copyright line`);
+    assert.ok(result.firstLine, `${hymn.title} needs a firstLine`);
+    if (!result.copyrighted) {
+      result.blocks.forEach(b => assert.ok(!b.text.includes('...'), `${hymn.title} has truncated words`));
+    }
+  });
+});

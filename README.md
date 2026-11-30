@@ -1,144 +1,94 @@
 # Catholic Funeral Planner
 
-A comprehensive web application for planning Catholic funerals with hymn and reading selections, built with modern web technologies.
+A free web guide that helps families and parishes plan a Catholic funeral. People can read about the funeral rites, choose hymns and Scripture readings, and download a planning booklet as a PDF or Word file. The site is available in English, Afrikaans and isiXhosa.
 
-## ✨ New Features
+**Live site:** https://jddcef.github.io/FuneralPlanningCatholic/
 
-### 🎨 Modern UI with Tailwind CSS
-- Beautiful, responsive design with Catholic-themed color scheme
-- Mobile-first responsive layout
-- Smooth animations and hover effects
-- Professional typography and spacing
+## What it does
 
-### 🎵 Enhanced Hymn Selection
-- 8 carefully selected Catholic funeral hymns
-- Each hymn includes theme categorization
-- YouTube video preview functionality
-- Watch videos directly on the page or open in YouTube
+- **Explains the rites:** the Vigil, the Funeral Mass or service, and the Committal, with a timeline from illness to memorials.
+- **Lets people choose music and readings:** 8 hymns, each with a video, a YouTube search link in case the video disappears, and its words where they're free to print. 16 readings (First Reading, Psalm, Second Reading, Gospel) can be filtered by theme.
+- **Makes a booklet:** a PDF with a live preview on the page, or a Word file. It includes a cover with the church name and an optional cover image, the parish contact details, the order of service, the chosen hymns and readings, and an optional cross watermark.
+- **Lets a parish customise it:** the church name and contact details can be edited on the page or set in the link (see [Parish links](#parish-links)).
+- **Offers downloads:** a planning checklist, a programme template, a readings booklet, a vigil guide (each as PDF or Word), and the *Last Conversations* card deck (`last-conversations-deck/`).
 
-### 📖 Comprehensive Reading Selection
-- 16 readings across all categories (First Reading, Psalm, Second Reading, Gospel)
-- Enhanced theme filtering system
-- Full text content for each reading
-- Semantic theme analysis using compromise.js
+Selections and settings are saved in the browser's localStorage. There is no server and no account.
 
-### 🎥 Video Integration
-- Embedded YouTube video player
-- Modal-based video viewing experience
-- Responsive video container
-- Easy access to hymn performances
+## Running it locally
 
-### 🧠 Semantic Theme Analysis
-- Uses compromise.js for natural language processing
-- Automatically identifies themes in reading content
-- Enhanced theme categorization for better organization
-- Smart filtering based on emotional and spiritual themes
+It's a static site, so any web server works:
 
-### 🧭 Expanded Site Structure
-- **Home**: Welcome and quick start
-- **Understanding**: Catholic funeral process explanation
-- **Planning Tools**: Hymn and reading selection
-- **Downloads**: Templates and resources
-- **FAQ**: Common questions and answers
-- **Contact**: Parish information and support
-
-### 📱 Mobile-First Design
-- Responsive navigation with mobile menu
-- Touch-friendly interface elements
-- Optimized for all device sizes
-- Smooth scrolling navigation
-
-## 🛠️ Technologies Used
-
-- **jQuery 3.7.1**: Enhanced DOM manipulation and event handling
-- **Tailwind CSS**: Utility-first CSS framework for rapid UI development
-- **compromise.js**: Natural language processing for semantic analysis
-- **jsPDF**: PDF generation for funeral plans
-- **YouTube API**: Video embedding and preview functionality
-
-## 🚀 Getting Started
-
-1. Clone the repository
-2. Open `index.html` in a web browser
-3. Navigate through the sections using the top navigation
-4. Select hymns and readings for your funeral plan
-5. Generate a PDF of your selections
-
-## 📁 File Structure
-
-```
-├── index.html          # Main HTML file with new structure
-├── css/
-│   └── style.css      # Custom styles complementing Tailwind
-├── js/
-│   ├── app.js         # Main application logic (jQuery-based)
-│   ├── hymns.js       # Hymn data with themes and YouTube links
-│   └── readings.js    # Reading data with comprehensive content
-└── README.md          # This documentation
+```sh
+python -m http.server 4173
+# open http://127.0.0.1:4173
 ```
 
-## 🎯 Key Features
+Opening `index.html` directly mostly works too. The libraries (jQuery, Tailwind, jsPDF, docx, pdf.js, compromise) load from CDNs, so you need an internet connection.
 
-### Theme-Based Filtering
-- Filter readings by emotional and spiritual themes
-- Automatic theme detection using NLP
-- Visual theme tags for easy identification
+## Tests
 
-### Video Integration
-- Watch hymn performances without leaving the page
-- Responsive video modal
-- Direct YouTube links as backup
+```sh
+npm ci
+npx playwright install chromium   # first time only
+npm test                          # unit tests, then browser smoke tests
+npm run test:unit                 # node --test (logic + storage)
+npm run test:e2e                  # Playwright smoke tests (starts a local server)
+```
 
-### Enhanced User Experience
-- Smooth scrolling navigation
-- Persistent selections using localStorage
-- Responsive design for all devices
-- Professional Catholic aesthetic
+`tests/docx_test.html` is a manual test page for building Word files. Its footer has a version number that must be bumped on every change (see `AGENTS.md`).
 
-## 🔧 Customization
+## Project layout
 
-### Adding New Hymns
-Edit `js/hymns.js` to add new hymns with:
-- Title and description
-- YouTube URL
-- Theme categorization
-- Lyrics preview
+```
+index.html               The whole site (sections, modals, script includes)
+css/style.css            Styles that add to Tailwind
+js/app.js                UI, booklet preview, PDF and Word generation
+js/planner-logic.js      Pure helpers (themes, validation, hymn words), unit tested
+js/planner-storage.js    Versioned localStorage for selections, unit tested
+js/translations.js       en / af / xh strings and t(); falls back to English
+js/hymns.js              Hymn data
+js/readings.js           Reading data
+last-conversations-deck/ Stand-alone card deck (has its own en/fr language files)
+samples/                 Example parish booklet (St Paul's 2025)
+tests/                   Unit tests, Playwright smoke test, docx test page
+```
 
-### Adding New Readings
-Edit `js/readings.js` to add new readings with:
-- Biblical reference
-- Full text content
-- Theme categorization
-- Reading type
+## Editing content
 
-### Styling
-- Primary colors defined in Tailwind config
-- Custom CSS in `css/style.css`
-- Responsive breakpoints for mobile optimization
+### Hymns (`js/hymns.js`)
 
-## 📱 Browser Support
+Each hymn needs `title`, `youtube`, `description`, `theme` and `firstLine`, plus **one** of these:
 
-- Chrome (recommended)
-- Firefox
-- Safari
-- Edge
-- Mobile browsers (iOS Safari, Chrome Mobile)
+- `words: { credit, verses: [...], refrain? }` for public-domain texts. The booklets print every verse, the refrain once after verse 1, and the credit line. Separate lines within a verse with `\n`.
+- `copyright: "..."` for texts still under copyright, such as *On Eagle's Wings*, *Be Not Afraid* and *How Great Thou Art*. Don't add these words. The booklets print the first line, the copyright credit, and a note that the words need a parish licence (OneLicense, CCLI).
 
-## 🤝 Contributing
+`search` is optional and replaces the default YouTube search ("<title> hymn"). Prefer videos from publisher or verified channels that allow embedding. A unit test checks that every hymn has either words or a copyright line.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+### Readings (`js/readings.js`)
 
-## 📄 License
+Each reading has `id`, `type`, `title`, `ref`, `text` and `theme`.
 
-This project is open source and available under the MIT License.
+### Translations (`js/translations.js`)
 
-## 🙏 Acknowledgments
+Add each new key to `en` first. Any key missing in `af` or `xh` shows in English. In HTML, mark text with `data-translate="key"`; in JavaScript, use `t('key')`.
 
-- Catholic liturgical texts and readings
-- YouTube for video content
-- Open source community for libraries and tools
-- Catholic funeral planning resources and guidance
+## Parish links
+
+A parish can share a link that pre-fills its details. The **🔗 Generate & Copy URL** button next to the contact details builds one and copies it. Supported parameters:
+
+| Parameter | Sets |
+|---|---|
+| `church_name` | Church name on the booklet cover |
+| `contact_desc` | Contact blurb |
+| `contact_phone`, `contact_email` | Phone and email |
+| `contact_address`, `contact_hours` | Address and office hours |
+
+Values from the link are always shown as plain text, never run as HTML.
+
+## Deployment
+
+GitHub Pages serves the `main` branch from the repository root, so every push to `main` goes live. Keep links relative (`last-conversations-deck/`, not `/last-conversations-deck/`), because the site lives under `/FuneralPlanningCatholic/`.
+
+## Licence
+
+The previous README described the project as MIT-licensed, but there is no `LICENSE` file yet. Hymn texts marked `copyright` in `js/hymns.js` belong to their owners and are not covered by this project's licence.
