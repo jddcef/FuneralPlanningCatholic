@@ -37,3 +37,15 @@ test('email and phone validators reject invalid values and accept valid ones', (
   assert.equal(logic.isValidPhone('+27 12 345 6789'), true);
   assert.equal(logic.isValidPhone('abc'), false);
 });
+
+test('hymnSearchUrl builds an encoded YouTube search for the hymn title', () => {
+  assert.equal(
+    logic.hymnSearchUrl({ title: "On Eagle's Wings" }),
+    "https://www.youtube.com/results?search_query=On%20Eagle's%20Wings%20hymn"
+  );
+  assert.equal(
+    logic.hymnSearchUrl({ title: 'Abide With Me', search: 'Abide With Me Eventide choir' }),
+    'https://www.youtube.com/results?search_query=Abide%20With%20Me%20Eventide%20choir'
+  );
+  assert.match(logic.hymnSearchUrl({}), /search_query=Catholic%20funeral%20hymn$/);
+});

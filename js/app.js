@@ -48,6 +48,12 @@ function isValidEmail(email) {
   return window.PlannerLogic ? window.PlannerLogic.isValidEmail(email) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function hymnSearchUrl(hymn) {
+  return window.PlannerLogic
+    ? window.PlannerLogic.hymnSearchUrl(hymn)
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${(hymn && hymn.title) || 'Catholic funeral'} hymn`)}`;
+}
+
 function isValidPhone(phone) {
   return window.PlannerLogic ? window.PlannerLogic.isValidPhone(phone) : /^[+0-9()\-\s]{6,}$/.test(phone);
 }
@@ -167,20 +173,24 @@ function renderHymns(saved) {
   console.log(`Rendering ${window.hymns.length} hymns...`);
   window.hymns.forEach((hymn, i) => {
     const checked = saved && saved.hymnIdxs && saved.hymnIdxs.includes(i);
+    const searchUrl = hymnSearchUrl(hymn);
     const hymnHtml = `
       <label class="flex items-start space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
         <input type="checkbox" name="hymn" value="${i}" ${checked ? "checked" : ""} class="mt-1">
         <div class="flex-1">
           <div class="font-medium text-gray-900">${hymn.title}</div>
           <div class="text-sm text-gray-600 mb-2">${hymn.description}</div>
-          <div class="flex space-x-2">
-            <button class="watch-video-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors" 
-                    data-youtube="${hymn.youtube}" data-title="${hymn.title}">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="watch-video-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors"
+                    data-youtube="${hymn.youtube}" data-title="${hymn.title}" data-search="${searchUrl}">
               🎥 <span data-translate="watch_video">Watch Video</span>
             </button>
-            <a href="${hymn.youtube}" target="_blank" rel="noopener" 
+            <a href="${hymn.youtube}" target="_blank" rel="noopener"
                class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1 rounded text-sm transition-colors" data-translate="open_youtube">
               Open in YouTube
+            </a>
+            <a href="${searchUrl}" target="_blank" rel="noopener" class="hymn-search-link bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1 rounded text-sm transition-colors">
+              🔍 <span data-translate="search_youtube">Search YouTube</span>
             </a>
           </div>
         </div>
@@ -355,6 +365,7 @@ function attachVideoListeners() {
     const youtubeUrl = $(this).data('youtube');
     const title = $(this).data('title');
     const videoId = youtubeUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)?.[1];
+    $('#video-search-link').attr('href', $(this).data('search') || hymnSearchUrl({ title }));
 
     if (videoId) {
       $('#video-title').text(title);

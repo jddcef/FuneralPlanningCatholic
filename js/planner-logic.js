@@ -65,12 +65,20 @@
     return /^[+0-9()\-\s]{6,}$/.test(phone);
   }
 
+  // Backup link for when a hymn's chosen video is removed from YouTube.
+  // A hymn may set `search` to override the default "<title> hymn" query.
+  function hymnSearchUrl(hymn) {
+    const query = (hymn && (hymn.search || (hymn.title ? `${hymn.title} hymn` : ''))) || 'Catholic funeral hymn';
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  }
+
   const api = {
     groupReadings,
     analyzeThemes,
     getAllThemes,
     isValidEmail,
-    isValidPhone
+    isValidPhone,
+    hymnSearchUrl
   };
 
   if (typeof module !== 'undefined' && module.exports) {

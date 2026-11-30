@@ -66,6 +66,8 @@ window.translations = {
     "musical_inspiration_title": "Musical Inspiration",
     "musical_inspiration_description": "For additional musical inspiration, you can listen to this playlist of popular Catholic funeral hymns. This can help you get a feel for the different styles and moods of music available.",
     "listen_on_youtube": "Listen on YouTube",
+    "search_youtube": "Search YouTube",
+    "video_search_prompt": "Video not playing? Search YouTube for other versions of this hymn",
     "watch_video": "Watch Video",
     "open_youtube": "Open in YouTube",
 
@@ -488,6 +490,10 @@ window.translations = {
     "musical_inspiration_title": "Musik Inspirasie",
     "musical_inspiration_description": "Vir bykomende musikale inspirasie, kan jy na hierdie snitlys van gewilde Katolieke begrafnisliedere luister. Dit kan jou help om 'n gevoel te kry vir die verskillende style en stemmings van musiek wat beskikbaar is.",
     "listen_on_youtube": "Luister op YouTube",
+    "search_youtube": "Soek op YouTube",
+    "watch_video": "Kyk na video",
+    "open_youtube": "Maak oop in YouTube",
+    "video_search_prompt": "Speel die video nie? Soek op YouTube na ander weergawes van hierdie lied",
 
     // Timeline
     "timeline_title": "Die Reis Huis Toe",
@@ -840,6 +846,7 @@ window.translations = {
     "musical_inspiration_title": "Inspirasi Yomculo",
     "musical_inspiration_description": "Ukuze ufumane inkuthazo engakumbi yomculo, ungamamela olu luhlu lweengoma ezidumileyo zomngcwabo wamaKatolika. Oku kungakunceda ufumane umbono weendlela ezahlukeneyo kunye neemvakalelo zomculo ezikhoyo.",
     "listen_on_youtube": "Mamela kuYouTube",
+    "search_youtube": "Khangela kuYouTube",
     
     // Downloads
     "downloads_title": "Izinto Ezikhutshelwayo",
