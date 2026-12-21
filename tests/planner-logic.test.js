@@ -82,3 +82,24 @@ test('every bundled hymn has printable words or a copyright credit', () => {
     }
   });
 });
+
+test('mergeContactInfo keeps saved details when the link has none', () => {
+  const saved = { phone: '041 555 0100', email: '', address: '1 Church St' };
+  assert.deepEqual(logic.mergeContactInfo(saved, ''), saved);
+  assert.deepEqual(logic.mergeContactInfo(saved, '?church_name=St+Test&contact_phone='), saved);
+  assert.deepEqual(logic.mergeContactInfo(null, ''), {});
+});
+
+test('mergeContactInfo puts details from a parish link over saved ones', () => {
+  const merged = logic.mergeContactInfo(
+    { phone: 'old', address: '1 Church St' },
+    '?contact_phone=041+555+0199&contact_desc=Call+us'
+  );
+  assert.deepEqual(merged, { phone: '041 555 0199', address: '1 Church St', description: 'Call us' });
+});
+
+test('fitWithin keeps the proportions of an image', () => {
+  assert.deepEqual(logic.fitWithin(600, 300, 150, 100), { width: 150, height: 75 });
+  assert.deepEqual(logic.fitWithin(300, 600, 150, 100), { width: 50, height: 100 });
+  assert.deepEqual(logic.fitWithin(undefined, undefined, 150, 100), { width: 150, height: 100 });
+});

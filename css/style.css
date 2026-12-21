@@ -72,6 +72,12 @@ select:focus {
   backdrop-filter: blur(4px);
 }
 
+/* Booklet preview pages shrink to fit narrow screens */
+#pdf-viewer canvas {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Document content styling */
 #document-content h2 {
   color: #1e3a8a;
@@ -243,6 +249,11 @@ select:focus {
 #costs li {
   border-bottom: 1px solid #e5e7eb;
   padding-bottom: 0.5rem;
+}
+
+/* Long Afrikaans and isiXhosa words may break on small phones */
+#costs li span {
+  overflow-wrap: anywhere;
 }
 
 #costs li:last-child {

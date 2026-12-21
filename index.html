@@ -42,7 +42,7 @@
     <div class="max-w-7xl mx-auto px-4">
       <div class="flex justify-between items-center py-4">
         <div class="text-2xl font-bold" data-translate="home_title">Catholic Funeral Planner</div>
-        <div class="hidden md:flex space-x-8">
+        <div class="hidden xl:flex items-center space-x-4 px-4 text-sm">
           <a href="#home" class="nav-link hover:text-catholic-gold transition-colors" data-translate="nav_home">Home</a>
           <a href="#understanding" class="nav-link hover:text-catholic-gold transition-colors" data-translate="nav_understanding">Understanding</a>
           <a href="#planning" class="nav-link hover:text-catholic-gold transition-colors" data-translate="nav_planning_tools">Planning Tools</a>
@@ -71,7 +71,7 @@
               </svg>
             </div>
           </div>
-          <button class="md:hidden" id="mobile-menu-btn">
+          <button class="xl:hidden" id="mobile-menu-btn">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
@@ -79,7 +79,7 @@
         </div>
       </div>
       <!-- Mobile menu -->
-      <div class="md:hidden hidden" id="mobile-menu">
+      <div class="xl:hidden hidden" id="mobile-menu">
         <div class="py-4 space-y-2">
           <a href="#home" class="block py-2 hover:text-catholic-gold" data-translate="nav_home">Home</a>
           <a href="#understanding" class="block py-2 hover:text-catholic-gold" data-translate="nav_understanding">Understanding</a>
@@ -451,7 +451,7 @@
       <!-- Service Type Selector -->
       <div class="flex justify-center mb-6">
         <div class="bg-white p-2 rounded-lg shadow-md">
-          <div class="flex space-x-1">
+          <div class="flex flex-wrap justify-center gap-1">
             <button id="funeral-mass-btn"
               class="service-type-btn bg-catholic-blue text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
               data-service="funeral-mass" data-translate="funeral_mass_button">
@@ -490,7 +490,7 @@
           <ol class="space-y-2 text-sm text-gray-700">
             <li data-translate="funeral_mass_item_1"><strong>1.</strong> Reception of the Body/Ashes</li>
             <li data-translate="funeral_mass_item_2"><strong>2.</strong> Opening Prayer</li>
-            <li data-translate="funeral_mass_item_3"><strong>3.</strong> Liturgy of the Word
+            <li><span data-translate="funeral_mass_item_3"><strong>3.</strong> Liturgy of the Word</span>
               <ul class="ml-4 mt-1 space-y-1 text-gray-600">
                 <li data-translate="funeral_mass_item_3_1">• First Reading</li>
                 <li data-translate="funeral_mass_item_3_2">• Responsorial Psalm</li>
@@ -500,7 +500,7 @@
                 <li data-translate="funeral_mass_item_3_6">• Homily</li>
               </ul>
             </li>
-            <li data-translate="funeral_mass_item_4"><strong>4.</strong> Liturgy of the Eucharist
+            <li><span data-translate="funeral_mass_item_4"><strong>4.</strong> Liturgy of the Eucharist</span>
               <ul class="ml-4 mt-1 space-y-1 text-gray-600">
                 <li data-translate="funeral_mass_item_4_1">• Preparation of the Gifts</li>
                 <li data-translate="funeral_mass_item_4_2">• Eucharistic Prayer</li>
@@ -519,7 +519,7 @@
           <ol class="space-y-2 text-sm text-gray-700">
             <li data-translate="funeral_service_item_1"><strong>1.</strong> Reception of the Body/Ashes</li>
             <li data-translate="funeral_service_item_2"><strong>2.</strong> Opening Prayer</li>
-            <li data-translate="funeral_service_item_3"><strong>3.</strong> Liturgy of the Word
+            <li><span data-translate="funeral_service_item_3"><strong>3.</strong> Liturgy of the Word</span>
               <ul class="ml-4 mt-1 space-y-1 text-gray-600">
                 <li data-translate="funeral_service_item_3_1">• First Reading</li>
                 <li data-translate="funeral_service_item_3_2">• Responsorial Psalm</li>
@@ -579,13 +579,14 @@
               Download <span class="font-bold">PDF</span>
             </button>
             <div class="relative">
-              <button
-                class="bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button type="button" aria-haspopup="true" aria-expanded="false"
+                class="format-menu-btn bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
+                <span class="sr-only" data-translate="downloads_choose_format">Choose format</span>
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <div class="absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden hover:block">
+              <div class="format-menu absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden">
                 <div class="py-1">
                   <button class="download-btn block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     data-type="checklist" data-format="pdf" data-translate="downloads_option_pdf">
@@ -612,13 +613,14 @@
               Download <span class="font-bold">PDF</span>
             </button>
             <div class="relative">
-              <button
-                class="bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button type="button" aria-haspopup="true" aria-expanded="false"
+                class="format-menu-btn bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
+                <span class="sr-only" data-translate="downloads_choose_format">Choose format</span>
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <div class="absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden hover:block">
+              <div class="format-menu absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden">
                 <div class="py-1">
                   <button class="download-btn block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     data-type="program" data-format="pdf" data-translate="downloads_option_pdf">
@@ -645,13 +647,14 @@
               Download <span class="font-bold">PDF</span>
             </button>
             <div class="relative">
-              <button
-                class="bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button type="button" aria-haspopup="true" aria-expanded="false"
+                class="format-menu-btn bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
+                <span class="sr-only" data-translate="downloads_choose_format">Choose format</span>
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <div class="absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden hover:block">
+              <div class="format-menu absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden">
                 <div class="py-1">
                   <button class="download-btn block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     data-type="readings" data-format="pdf" data-translate="downloads_option_pdf">
@@ -678,13 +681,14 @@
               Download <span class="font-bold">PDF</span>
             </button>
             <div class="relative">
-              <button
-                class="bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button type="button" aria-haspopup="true" aria-expanded="false"
+                class="format-menu-btn bg-catholic-gold hover:bg-orange-600 text-white px-2 py-2 rounded-r text-sm transition-colors border-l border-orange-500">
+                <span class="sr-only" data-translate="downloads_choose_format">Choose format</span>
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <div class="absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden hover:block">
+              <div class="format-menu absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg z-10 hidden">
                 <div class="py-1">
                   <button class="download-btn block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     data-type="vigil" data-format="pdf" data-translate="downloads_option_pdf">
@@ -936,8 +940,8 @@
 
     <!-- Contact Section -->
     <section id="contact" class="mb-16">
-      <div class="flex justify-between items-center mb-8">
-        <h2 class="text-2xl font-bold text-catholic-blue" data-translate="contact_title">Contact & Parish Information
+      <div class="flex flex-wrap items-center gap-2 mb-8">
+        <h2 class="text-2xl font-bold text-catholic-blue mr-auto" data-translate="contact_title">Contact & Parish Information
         </h2>
         <button id="toggle-contact-edit"
           class="bg-catholic-gold hover:bg-orange-600 text-white px-4 py-2 rounded text-sm transition-colors"
@@ -1173,7 +1177,7 @@
         <div>
           <h3 class="font-semibold text-lg text-catholic-blue mb-3" data-translate="first_reading_options">First Reading
             Options</h3>
-          <div class="space-y-3" id="readings-first"></div>
+          <div class="space-y-3" id="readings-first-reading"></div>
         </div>
         <div>
           <h3 class="font-semibold text-lg text-catholic-blue mb-3" data-translate="psalm_options">Psalm Options</h3>
@@ -1182,7 +1186,7 @@
         <div>
           <h3 class="font-semibold text-lg text-catholic-blue mb-3" data-translate="second_reading_options">Second
             Reading Options</h3>
-          <div class="space-y-3" id="readings-second"></div>
+          <div class="space-y-3" id="readings-second-reading"></div>
         </div>
         <div>
           <h3 class="font-semibold text-lg text-catholic-blue mb-3" data-translate="gospel_options">Gospel Options</h3>

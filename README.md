@@ -12,7 +12,7 @@ A free web guide that helps families and parishes plan a Catholic funeral. Peopl
 - **Lets a parish customise it:** the church name and contact details can be edited on the page or set in the link (see [Parish links](#parish-links)).
 - **Offers downloads:** a planning checklist, a programme template, a readings booklet, a vigil guide (each as PDF or Word), and the *Last Conversations* card deck (`last-conversations-deck/`).
 
-Selections and settings are saved in the browser's localStorage. There is no server and no account.
+Selections, settings and the chosen language are saved in the browser's localStorage. The cover image is not saved. There is no server and no account.
 
 ## Running it locally
 
@@ -30,9 +30,9 @@ Opening `index.html` directly mostly works too. The libraries (jQuery, Tailwind,
 ```sh
 npm ci
 npx playwright install chromium   # first time only
-npm test                          # unit tests, then browser smoke tests
-npm run test:unit                 # node --test (logic + storage)
-npm run test:e2e                  # Playwright smoke tests (starts a local server)
+npm test                          # unit tests, then browser tests
+npm run test:unit                 # node --test (logic, storage, translations)
+npm run test:e2e                  # Playwright browser tests (starts a local server)
 ```
 
 `tests/docx_test.html` is a manual test page for building Word files. Its footer has a version number that must be bumped on every change (see `AGENTS.md`).
@@ -43,14 +43,14 @@ npm run test:e2e                  # Playwright smoke tests (starts a local serve
 index.html               The whole site (sections, modals, script includes)
 css/style.css            Styles that add to Tailwind
 js/app.js                UI, booklet preview, PDF and Word generation
-js/planner-logic.js      Pure helpers (themes, validation, hymn words), unit tested
+js/planner-logic.js      Pure helpers (themes, validation, hymn words, parish links), unit tested
 js/planner-storage.js    Versioned localStorage for selections, unit tested
 js/translations.js       en / af / xh strings and t(); falls back to English
 js/hymns.js              Hymn data
 js/readings.js           Reading data
 last-conversations-deck/ Stand-alone card deck (has its own en/fr language files)
 samples/                 Example parish booklet (St Paul's 2025)
-tests/                   Unit tests, Playwright smoke test, docx test page
+tests/                   Unit tests, Playwright browser tests, docx test page
 ```
 
 ## Editing content
@@ -70,7 +70,7 @@ Each reading has `id`, `type`, `title`, `ref`, `text` and `theme`.
 
 ### Translations (`js/translations.js`)
 
-Add each new key to `en` first. Any key missing in `af` or `xh` shows in English. In HTML, mark text with `data-translate="key"`; in JavaScript, use `t('key')`.
+Add each new key to `en` first, then to `af` and `xh`; a unit test fails if one is missing. On the page, a missing key shows in English. The isiXhosa phrases between `DRAFT` and `END DRAFT` still need review by a first-language speaker. In HTML, mark text with `data-translate="key"`; in JavaScript, use `t('key')`.
 
 ## Parish links
 
@@ -83,7 +83,7 @@ A parish can share a link that pre-fills its details. The **🔗 Generate & Copy
 | `contact_phone`, `contact_email` | Phone and email |
 | `contact_address`, `contact_hours` | Address and office hours |
 
-Values from the link are always shown as plain text, never run as HTML.
+These details appear on the page and in the booklets. Values from the link are always shown as plain text, never run as HTML. If someone edits a detail, it is removed from the address bar so their change isn't undone on reload.
 
 ## Deployment
 
