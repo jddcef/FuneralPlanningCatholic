@@ -46,9 +46,8 @@ test('contact view shows translated defaults instead of blank labels', async ({ 
   }
   await expect(page.locator('#contact-phone')).toContainText('Phone');
 
-  // Xhosa has no contact_view_* translations, so English must be used
   await page.locator('#language-selector').selectOption('xh');
-  await expect(page.locator('#contact-phone')).toContainText('Phone');
+  await expect(page.locator('#contact-phone')).toContainText('Ifowuni');
 
   await page.locator('#language-selector').selectOption('af');
   await expect(page.locator('#contact-phone')).toContainText('Telefoon');

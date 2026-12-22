@@ -96,7 +96,38 @@
     return { copyrighted: false, blocks, firstLine: hymn.firstLine || '', credit: words.credit || '' };
   }
 
+  // Which link parameter fills in which contact field.
+  const CONTACT_URL_PARAMS = {
+    description: 'contact_desc',
+    phone: 'contact_phone',
+    email: 'contact_email',
+    address: 'contact_address',
+    hours: 'contact_hours'
+  };
+
+  // Saved contact details, with any details from a parish link on top.
+  // Parameters that are absent or blank leave the saved value alone.
+  function mergeContactInfo(saved, search) {
+    const info = { ...(saved && typeof saved === 'object' ? saved : {}) };
+    const params = new URLSearchParams(search || '');
+    Object.entries(CONTACT_URL_PARAMS).forEach(([field, param]) => {
+      const value = (params.get(param) || '').trim();
+      if (value) info[field] = value;
+    });
+    return info;
+  }
+
+  // Largest width and height that fit in the box without stretching the image.
+  function fitWithin(width, height, maxWidth, maxHeight) {
+    if (!(width > 0) || !(height > 0)) return { width: maxWidth, height: maxHeight };
+    const scale = Math.min(maxWidth / width, maxHeight / height);
+    return { width: width * scale, height: height * scale };
+  }
+
   const api = {
+    CONTACT_URL_PARAMS,
+    mergeContactInfo,
+    fitWithin,
     groupReadings,
     analyzeThemes,
     getAllThemes,

@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawIcon = (doc, category, x, y) => {
         doc.setLineWidth(0.5);
         doc.setDrawColor(100, 100, 100);
+        doc.setFillColor(100, 100, 100);
 
         switch (category) {
             case 'Medical Wishes': // Simple cross
@@ -90,14 +91,13 @@ document.addEventListener('DOMContentLoaded', () => {
             headStyles: { fontSize: 14, fontStyle: 'bold' },
             columnStyles: {
                 0: { cellWidth: 45 },
-                1: { cellWidth: 'auto' }
+                // Extra space on the left for the icon
+                1: { cellWidth: 'auto', cellPadding: { top: 3, right: 3, bottom: 3, left: 11 } }
             },
             didDrawCell: (data) => {
                 if (data.section === 'body' && data.column.index === 1) {
                     const card = cardData[data.row.index];
-                    drawIcon(doc, card.category, data.cell.x + 5, data.cell.y + 6);
-                    // Adjust text position to make space for the icon
-                    data.cell.textPos.x = data.cell.x + 10;
+                    drawIcon(doc, card.category, data.cell.x + 5, data.cell.y + 5.5);
                 }
             },
             didDrawPage: (data) => {
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Add text
             doc.setFontSize(12);
             const textLines = doc.splitTextToSize(card.text, cardWidth - 20);
-            doc.text(textLines, cursorX + 10, cursorY + 22, { align: 'center' });
+            doc.text(textLines, cursorX + (cardWidth / 2), cursorY + 22, { align: 'center' });
 
             // Add category footnote
             doc.setFontSize(7);

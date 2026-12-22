@@ -311,6 +311,13 @@ window.translations = {
     "second_reading": "Second Reading",
     "gospel": "Gospel",
 
+    // Download buttons and cover image
+    "downloads_download_docx": "Download <span class=\"font-bold\">DOCX</span>",
+    "downloads_choose_format": "Choose format",
+    "generate_pdf": "Generate PDF",
+    "generate_docx": "Generate DOCX",
+    "cover_image_error": "That image could not be opened. Please try a JPG or PNG file.",
+
     // Checklist Template
     "checklist_title": "Catholic Funeral Planning Checklist",
     "checklist_immediate_actions": "Immediate Actions (First 24-48 hours)",
@@ -470,9 +477,6 @@ window.translations = {
     
     // Order of Service Section
     "order_of_service_title": "Orde van Diens",
-    "funeral_mass_title": "Begrafnis Mis (Volle Diens)",
-    "funeral_service_title": "Begrafnis Diens (Sonder Eucharistie)",
-    "vigil_title": "Waak Diens (Aand Voor)",
     
     // Background Section
     "background_title": "Agtergrond oor Katolieke Begrafnisse",
@@ -676,6 +680,78 @@ window.translations = {
     "second_reading": "Tweede Leesstuk",
     "gospel": "Evangelie",
 
+    // Download buttons and cover image
+    "downloads_download_docx": "Laai <span class=\"font-bold\">DOCX</span> af",
+    "downloads_choose_format": "Kies formaat",
+    "generate_pdf": "Skep PDF",
+    "generate_docx": "Skep DOCX",
+    "cover_image_error": "Daardie prent kon nie oopgemaak word nie. Probeer asseblief 'n JPG- of PNG-lêer.",
+
+    // Timeline (continued)
+    "timeline_funeral_title": "Die Begrafnisdiens",
+    "timeline_funeral_desc": "Die hoofviering van die persoon se lewe en geloof binne die liturgie.",
+    "timeline_committal_title": "Die Teraardebestelling",
+    "timeline_committal_desc": "Die liggaam word finaal aan die aarde of sy laaste rusplek toevertrou.",
+    "timeline_post40_title": "Na die Begrafnis & Herdenkings",
+    "timeline_post40_desc": "Die rouproses gaan voort. Tradisies soos die maandmis (ongeveer 30 dae later) bied voortgesette ondersteuning.",
+
+    // Messages
+    "editing": "Besig om te wysig...",
+    "customize": "✏️ Pas Aan",
+    "invalid_contact_email": "Voer asseblief 'n geldige e-posadres in.",
+    "invalid_contact_phone": "Voer asseblief 'n geldige telefoonnommer in.",
+    "storage_error": "Jou veranderinge kon nie gestoor word nie. Gaan asseblief jou blaaier se stoorinstellings na.",
+    "full_planning_booklet_generated": "Volledige beplanningsboekie is geskep.",
+    "pdf_generated": "PDF is geskep",
+    "docx_generated": "DOCX is geskep",
+    "docx_generation_not_available": "DOCX kan nie nou geskep word nie. Probeer asseblief oor 'n paar oomblikke weer.",
+    "docx_generation_failed": "Die DOCX kon nie geskep word nie. Probeer asseblief weer.",
+    "generating_preview": "Voorskou word geskep",
+    "preview_error": "Die voorskou kon nie geskep word nie.",
+
+    // Booklet
+    "funeral_planning_booklet": "Begrafnisbeplanningsboekie",
+    "comprehensive_guide": "Omvattende Gids",
+    "funeral_planning_details": "Begrafnisbesonderhede",
+    "order_of_service": "Diensorde",
+    "contact_information": "Kontakinligting",
+    "phone_number": "Telefoonnommer",
+    "email_address": "E-posadres",
+    "address": "Adres",
+    "office_hours": "Kantoorure",
+    "generated_on": "Geskep op",
+    "page": "Bladsy",
+    "of": "van",
+    "catholic_funeral_planner": "Katolieke Begrafnis Beplanner",
+    "funeral_mass_full_service": "Begrafnismis (Volledige Diens)",
+    "funeral_service_without_eucharist": "Begrafnisdiens (Sonder Nagmaal)",
+    "vigil_service_evening_before": "Waakdiens (Aand Vooraf)",
+    "reception_of_body": "Ontvangs van die Liggaam",
+    "opening_prayer": "Openingsgebed",
+    "liturgy_of_the_word": "Liturgie van die Woord",
+    "responsorial_psalm": "Responsoriese Psalm",
+    "gospel_acclamation": "Evangelie Akklamasie",
+    "gospel_reading": "Evangelielesing",
+    "homily": "Homilie",
+    "liturgy_of_the_eucharist": "Liturgie van die Eucharistie",
+    "preparation_of_gifts": "Voorbereiding van die Gawes",
+    "eucharistic_prayer": "Eucharistiese Gebed",
+    "communion": "Nagmaal",
+    "final_commendation": "Finale Aanbeveling",
+    "procession_to_committal": "Optog na die Plek van Teraardebestelling",
+    "scripture_reading": "Skriflesing",
+    "homily_or_reflection": "Homilie of Oordenking",
+    "intercessions": "Voorbidding",
+    "lords_prayer": "Onse Vader",
+    "final_blessing": "Finale Seën",
+    "selected_hymns": "Gekose Liedere",
+    "no_hymns_selected": "Geen liedere gekies nie",
+    "selected_readings": "Gekose Lesings",
+    "no_readings_selected": "Geen lesings gekies nie",
+    "not_selected": "Nie Gekies Nie",
+    "readings_title": "Skriflesings",
+    "vigil_title_download": "Waakgebedsdiens",
+
     // Checklist Template
     "checklist_title": "Katolieke Begrafnis Beplanning Kontrolelys",
     "checklist_immediate_actions": "Onmiddellike Aksies (Eerste 24-48 uur)",
@@ -829,9 +905,6 @@ window.translations = {
     
     // Order of Service Section
     "order_of_service_title": "I-Order yoNkonzo",
-    "funeral_mass_title": "Inkonzo yoNgcwaba (Inkonzo Epheleleyo)",
-    "funeral_service_title": "Inkonzo yoNgcwaba (Ngaphandle kwe-Eucharist)",
-    "vigil_title": "Inkonzo yoKulala (Ubusuku Obungaphambili)",
     
     // Background Section
     "background_title": "Inkcukacha Ngemva Kweengcwaba ZamaKatolika",
@@ -920,10 +993,6 @@ window.translations = {
     "contact_title": "Uqhagamshelwano Nenkcukacha Zeparishe",
     "contact_description_text": "Ukuze ufumane isikhokelo esicacileyo malunga nokucwangciswa komngcwabo wamaKatolika, nceda qhagamshelana nomfundisi weparishe yakho okanye umququzeleli womngcwabo.",
     "contact_customize_button": "✏️ Yenza Ngokwezifiso",
-    "contact_view_phone": "",
-    "contact_view_email": "",
-    "contact_view_address": "",
-    "contact_view_hours": "",
     "contact_edit_description_label": "Inkcazelo yoqhagamshelwano",
     "contact_edit_description_input": "Ukuze ufumane isikhokelo esicacileyo malunga nokucwangciswa komngcwabo wamaKatolika, nceda qhagamshelana nomfundisi weparishe yakho okanye umququzeleli womngcwabo.",
     "contact_edit_phone_label": "Inombolo yefowuni",
@@ -1019,6 +1088,93 @@ window.translations = {
     "psalm": "Indumiso",
     "second_reading": "Isibini Sokufundwa",
     "gospel": "Iindaba Ezilungileyo",
+
+    // Booklet: wording already used elsewhere in this file
+    "customize": "✏️ Yenza Ngokwezifiso",
+    "order_of_service": "Ulandelelwano Lwenkonzo",
+    "phone_number": "Inombolo yefowuni",
+    "email_address": "Idilesi ye-imeyile",
+    "address": "Idilesi",
+    "office_hours": "Iiyure zomsebenzi",
+    "catholic_funeral_planner": "Isikhokelo Sokucwangcisa Umngcwabo WamaKatolika",
+    "funeral_mass_full_service": "IMisa Yomngcwabo (Inkonzo Epheleleyo)",
+    "funeral_service_without_eucharist": "Inkonzo Yomngcwabo (Ngaphandle KweEkaristi)",
+    "vigil_service_evening_before": "Inkonzo Yomlindo (Ngorhatya Olwandulelayo)",
+    "reception_of_body": "Ukwamkelwa Komzimba",
+    "opening_prayer": "Umthandazo Wokuvula",
+    "liturgy_of_the_word": "Inkonzo Yelizwi",
+    "responsorial_psalm": "INdumiso Ephendulanayo",
+    "gospel_acclamation": "Ukudunyiswa KweVangeli",
+    "gospel_reading": "Ukufundwa KweVangeli",
+    "homily": "Intshumayelo",
+    "liturgy_of_the_eucharist": "Inkonzo YeEkaristi",
+    "preparation_of_gifts": "Ukulungiswa Kwezipho",
+    "eucharistic_prayer": "Umthandazo WeEkaristi",
+    "communion": "UMthendeleko",
+    "final_commendation": "Ukunconywa Kokugqibela",
+    "procession_to_committal": "Umngcelele Oya Kwindawo YokuFihla",
+    "scripture_reading": "Isifundo SeZibhalo",
+    "homily_or_reflection": "Intshumayelo okanye Ingqwalasela",
+    "intercessions": "Izikhungo",
+    "lords_prayer": "Umthandazo WeNkosi",
+    "final_blessing": "Intsikelelo Yokugqibela",
+    "readings_title": "Izifundo ZeZibhalo",
+    "vigil_title_download": "Inkonzo Yomthandazo Womlindo",
+    "timeline_vigil_title": "Umlindo",
+    "timeline_funeral_title": "Inkonzo Yomngcwabo",
+
+    // DRAFT isiXhosa, December 2026: needs review by a first-language speaker.
+    // Remove this note once checked. Ends at "END DRAFT".
+    "contact_view_phone": "📞 Ifowuni: nceda qhagamshelana neofisi yeparishe yakho",
+    "contact_view_email": "✉️ I-imeyile: nceda qhagamshelana neofisi yeparishe yakho",
+    "contact_view_address": "📍 Idilesi: nceda qhagamshelana neofisi yeparishe yakho",
+    "contact_view_hours": "🕒 Iiyure zomsebenzi: nceda qhagamshelana neofisi yeparishe yakho",
+    "downloads_download_docx": "Khuphela i-<span class=\"font-bold\">DOCX</span>",
+    "downloads_choose_format": "Khetha ifomathi",
+    "generate_pdf": "Yenza i-PDF",
+    "generate_docx": "Yenza i-DOCX",
+    "cover_image_error": "Loo mfanekiso awukwazanga kuvulwa. Nceda uzame ifayile ye-JPG okanye ye-PNG.",
+    "watermark_toggle": "Bonisa uphawu lomnqamlezo kumaphepha e-PDF",
+    "hymn_refrain": "Ikhorasi",
+    "hymn_copyright_note": "La mazwi akhuselwe yi-copyright. Waprinte kuphela ngelayisensi yeparishe yakho (umzekelo i-OneLicense okanye i-CCLI), okanye cula ngencwadi yamaculo yeparishe.",
+    "watch_video": "Bukela Ividiyo",
+    "open_youtube": "Vula kuYouTube",
+    "video_search_prompt": "Ividiyo ayidlali? Khangela ezinye iinguqulelo zeli culo kuYouTube",
+    "timeline_title": "Uhambo Oluya Ekhaya",
+    "timeline_sickness_title": "Ukugula Nokulungiselela",
+    "timeline_sickness_desc": "Xa umntu omthandayo egula kakhulu, iCawa inikela ngeesakramente zokuThanjiswa kwaBagulayo neViaticum.",
+    "timeline_death_title": "Ukufa Namanyathelo Okuqala",
+    "timeline_death_desc": "Emva kokuba umntu eswelekile, qhagamshelana nomfundisi weparishe nomngcwabi ukuze kuqaliswe amalungiselelo.",
+    "timeline_vigil_desc": "Lixesha lomthandazo nenkumbulo, ngokuqhelekileyo ngorhatya olwandulela umngcwabo.",
+    "timeline_funeral_desc": "Owona mbhiyozo uphambili wobomi nokholo lomntu ngaphakathi kwenkonzo yonqulo.",
+    "timeline_committal_title": "Ukungcwatywa",
+    "timeline_committal_desc": "Ukunikelwa kokugqibela komzimba emhlabeni okanye kwindawo yawo yokuphumla yokugqibela.",
+    "timeline_post40_title": "Emva Komngcwabo Neenkumbulo",
+    "timeline_post40_desc": "Ukuzila kuyaqhubeka. Izithethe ezifana neMisa yenyanga (malunga neentsuku ezingama-30 emva koko) zinika inkxaso eqhubekayo.",
+    "editing": "Kuyahlelwa...",
+    "invalid_contact_email": "Nceda faka idilesi ye-imeyile esebenzayo.",
+    "invalid_contact_phone": "Nceda faka inombolo yefowuni esebenzayo.",
+    "storage_error": "Utshintsho lwakho alukwazanga kugcinwa. Nceda jonga iisetingi zokugcina zebhrawuza yakho.",
+    "full_planning_booklet_generated": "Incwadana epheleleyo yokucwangcisa yenziwe.",
+    "pdf_generated": "I-PDF yenziwe",
+    "docx_generated": "I-DOCX yenziwe",
+    "docx_generation_not_available": "I-DOCX ayikwazi kwenziwa okwangoku. Nceda uzame kwakhona emva kwexeshana.",
+    "docx_generation_failed": "Ukwenziwa kwe-DOCX akuphumelelanga. Nceda uzame kwakhona.",
+    "generating_preview": "Kwenziwa imbonakalo",
+    "preview_error": "Imbonakalo ayikwazanga kwenziwa.",
+    "funeral_planning_booklet": "Incwadana Yokucwangcisa Umngcwabo",
+    "comprehensive_guide": "Isikhokelo Esipheleleyo",
+    "funeral_planning_details": "Iinkcukacha Zokucwangcisa Umngcwabo",
+    "contact_information": "Iinkcukacha Zoqhagamshelwano",
+    "generated_on": "Yenziwe ngomhla",
+    "page": "Iphepha",
+    "of": "kwi",
+    "selected_hymns": "Amaculo Akhethiweyo",
+    "no_hymns_selected": "Akukho maculo akhethiweyo",
+    "selected_readings": "Izifundo Ezikhethiweyo",
+    "no_readings_selected": "Akukho zifundo zikhethiweyo",
+    "not_selected": "Ayikhethwanga",
+    // END DRAFT
 
     // Checklist Template
     "checklist_title": "Uluhlu Lwezinto Zokucwangcisa Umngcwabo WamaKatolika",
@@ -1119,14 +1275,32 @@ window.translations = {
   }
 };
 
-// Current language
-window.currentLanguage = 'en';
+const LANGUAGE_KEY = 'planner-language';
+
+function loadSavedLanguage() {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    return window.translations[saved] ? saved : 'en';
+  } catch (error) {
+    return 'en';
+  }
+}
+
+// Current language (remembered between visits)
+window.currentLanguage = loadSavedLanguage();
 
 // Function to change language
 function changeLanguage(lang) {
   if (window.translations[lang]) {
     window.currentLanguage = lang;
+    try {
+      localStorage.setItem(LANGUAGE_KEY, lang);
+    } catch (error) {
+      console.warn('Failed to save language', error);
+    }
     updatePageLanguage();
+    // Lets app.js redraw what it builds itself (reading headings, booklet preview)
+    $(document).trigger('planner:languagechange');
   }
 }
 
@@ -1172,6 +1346,8 @@ function updatePageLanguage() {
     }
   });
   
+  document.documentElement.lang = window.currentLanguage;
+
   // Update the language selector value
   $('#language-selector').val(window.currentLanguage);
 }
