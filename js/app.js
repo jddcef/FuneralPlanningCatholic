@@ -1869,7 +1869,11 @@ $(document).ready(function () {
     if (!$(e.target).closest('.format-menu-btn').length) closeFormatMenus();
   });
   $(document).on('keydown', function (e) {
-    if (e.key === 'Escape') closeFormatMenus();
+    if (e.key === 'Escape') {
+      const $trigger = $('.format-menu-btn[aria-expanded="true"]');
+      closeFormatMenus();
+      $trigger.trigger('focus');
+    }
   });
 
   // The main button remembers the last format chosen for that document
