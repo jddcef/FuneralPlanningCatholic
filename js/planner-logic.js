@@ -96,6 +96,16 @@
     return { copyrighted: false, blocks, firstLine: hymn.firstLine || '', credit: words.credit || '' };
   }
 
+  // A reading as paragraphs to print. A psalm's response comes first and again
+  // after each verse; other readings are only their text.
+  function readingBlocks(reading) {
+    const verses = String((reading && reading.text) || '').split(/\n\s*\n/).map(v => v.trim()).filter(Boolean);
+    const blocks = verses.map(text => ({ kind: 'text', text }));
+    if (!reading || !reading.response) return blocks;
+    const response = { kind: 'response', text: `R. ${reading.response}` };
+    return [response, ...blocks.flatMap(block => [block, response])];
+  }
+
   // Which link parameter fills in which contact field.
   const CONTACT_URL_PARAMS = {
     description: 'contact_desc',
@@ -134,7 +144,8 @@
     isValidEmail,
     isValidPhone,
     hymnSearchUrl,
-    hymnWordBlocks
+    hymnWordBlocks,
+    readingBlocks
   };
 
   if (typeof module !== 'undefined' && module.exports) {

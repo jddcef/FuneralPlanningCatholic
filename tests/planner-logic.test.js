@@ -103,3 +103,9 @@ test('fitWithin keeps the proportions of an image', () => {
   assert.deepEqual(logic.fitWithin(300, 600, 150, 100), { width: 50, height: 100 });
   assert.deepEqual(logic.fitWithin(undefined, undefined, 150, 100), { width: 150, height: 100 });
 });
+
+test('readingBlocks repeats a psalm response after each verse and leaves other readings alone', () => {
+  const psalm = logic.readingBlocks({ text: 'One.\n\nTwo.', response: 'Amen.' });
+  assert.deepEqual(psalm.map(b => b.text), ['R. Amen.', 'One.', 'R. Amen.', 'Two.', 'R. Amen.']);
+  assert.deepEqual(logic.readingBlocks({ text: 'A reading.' }), [{ kind: 'text', text: 'A reading.' }]);
+});

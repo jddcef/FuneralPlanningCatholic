@@ -1,4 +1,8 @@
 // Comprehensive Catholic funeral readings, categorized and tagged with themes
+//
+// `ref` must name exactly the verses in `text`, because people may read from the booklet.
+// Psalms also have `response`, the people's response (US Lectionary for Mass, no. 1013),
+// and a blank line ("\n\n") in `text` wherever the response is repeated.
 window.readings = [
   // First Readings
   {
@@ -20,52 +24,56 @@ window.readings = [
   {
     id: "first3",
     type: "First Reading",
-    title: "Isaiah 25:6a, 7-9",
+    title: "Isaiah 25:6-9",
     theme: ["feast", "victory", "comfort"],
     text: "On this mountain the Lord of hosts will provide for all peoples a feast of rich food and choice wines, juicy, rich food and pure, choice wines. On this mountain he will destroy the veil that veils all peoples, the web that is woven over all nations; he will destroy death forever. The Lord God will wipe away the tears from all faces; the reproach of his people he will remove from the whole earth; for the Lord has spoken. On that day it will be said: 'Behold our God, to whom we looked to save us! This is the Lord for whom we looked; let us rejoice and be glad that he has saved us!'",
-    ref: "Isaiah 25:6a, 7-9"
+    ref: "Isaiah 25:6-9"
   },
   {
     id: "first4",
     type: "First Reading",
-    title: "Lamentations 3:17-26",
+    title: "Lamentations 3:17-25",
     theme: ["hope", "faith", "patience"],
     text: "My soul is deprived of peace, I have forgotten what happiness is; I tell myself my future is lost, all that I hoped for from the Lord. The thought of my homeless poverty is wormwood and gall; remembering it over and over leaves my soul downcast within me. But I will call this to mind, as my reason to have hope: The favors of the Lord are not exhausted, his mercies are not spent; they are renewed each morning, so great is his faithfulness. My portion is the Lord, says my soul; therefore will I hope in him. Good is the Lord to one who waits for him, to the soul that seeks him.",
-    ref: "Lamentations 3:17-26"
+    ref: "Lamentations 3:17-25"
   },
 
   // Psalms
   {
     id: "psalm1",
     type: "Psalm",
-    title: "Psalm 23",
+    response: "The Lord is my shepherd; there is nothing I shall want.",
+    title: "Psalm 23:1-6",
     theme: ["comfort", "trust", "guidance"],
-    text: "The Lord is my shepherd, there is nothing I shall want. In green pastures he gives me repose; beside restful waters he leads me; he refreshes my soul. He guides me in right paths for his name's sake. Even though I walk in the dark valley I fear no evil; for you are at my side with your rod and your staff that give me courage. You spread the table before me in the sight of my foes; you anoint my head with oil; my cup overflows. Only goodness and kindness follow me all the days of my life; and I shall dwell in the house of the Lord for years to come.",
-    ref: "Psalm 23"
+    text: "The Lord is my shepherd, there is nothing I shall want. In green pastures he gives me repose; beside restful waters he leads me; he refreshes my soul. He guides me in right paths for his name's sake.\n\nEven though I walk in the dark valley I fear no evil; for you are at my side with your rod and your staff that give me courage.\n\nYou spread the table before me in the sight of my foes; you anoint my head with oil; my cup overflows.\n\nOnly goodness and kindness follow me all the days of my life; and I shall dwell in the house of the Lord for years to come.",
+    ref: "Psalm 23:1-6"
   },
   {
     id: "psalm2",
     type: "Psalm",
-    title: "Psalm 27",
+    response: "The Lord is my light and my salvation.",
+    title: "Psalm 27:1-4",
     theme: ["trust", "light", "courage"],
-    text: "The Lord is my light and my salvation; whom should I fear? The Lord is my life's refuge; of whom should I be afraid? When evildoers come at me to devour my flesh, my foes and my enemies themselves stumble and fall. Though an army encamp against me, my heart will not fear; though war be waged upon me, even then will I trust. One thing I ask of the Lord; this I seek: to dwell in the house of the Lord all the days of my life, that I may gaze on the loveliness of the Lord and contemplate his temple.",
-    ref: "Psalm 27"
+    text: "The Lord is my light and my salvation; whom should I fear? The Lord is my life's refuge; of whom should I be afraid?\n\nWhen evildoers come at me to devour my flesh, my foes and my enemies themselves stumble and fall.\n\nThough an army encamp against me, my heart will not fear; though war be waged upon me, even then will I trust.\n\nOne thing I ask of the Lord; this I seek: to dwell in the house of the Lord all the days of my life, that I may gaze on the loveliness of the Lord and contemplate his temple.",
+    ref: "Psalm 27:1-4"
   },
   {
     id: "psalm3",
     type: "Psalm",
-    title: "Psalm 42",
+    response: "My soul is thirsting for the living God: when shall I see him face to face?",
+    title: "Psalm 42:2-4, 10-11",
     theme: ["longing", "hope", "trust"],
-    text: "As the deer longs for the running waters, so my soul longs for you, O God. My soul thirsts for God, the living God. When shall I come and behold the face of God? My tears have been my food day and night, while men say to me continually, 'Where is your God?' I will say to God, my rock, 'Why have you forgotten me? Why do I go mourning because of the oppression of the enemy?' As with a deadly wound in my body, my adversaries taunt me, while they say to me continually, 'Where is your God?'",
-    ref: "Psalm 42"
+    text: "As the deer longs for the running waters, so my soul longs for you, O God.\n\nMy soul thirsts for God, the living God. When shall I come and behold the face of God?\n\nMy tears have been my food day and night, while men say to me continually, 'Where is your God?'\n\nI will say to God, my rock, 'Why have you forgotten me? Why do I go mourning because of the oppression of the enemy?'\n\nAs with a deadly wound in my body, my adversaries taunt me, while they say to me continually, 'Where is your God?'",
+    ref: "Psalm 42:2-4, 10-11"
   },
   {
     id: "psalm4",
     type: "Psalm",
-    title: "Psalm 103",
+    response: "The Lord is kind and merciful.",
+    title: "Psalm 103:1-6",
     theme: ["praise", "mercy", "forgiveness"],
-    text: "Bless the Lord, O my soul, and all that is within me, bless his holy name. Bless the Lord, O my soul, and forget not all his benefits, who forgives all your iniquity, who heals all your diseases, who redeems your life from the pit, who crowns you with steadfast love and mercy, who satisfies you with good so that your youth is renewed like the eagle's. The Lord works vindication and justice for all who are oppressed.",
-    ref: "Psalm 103"
+    text: "Bless the Lord, O my soul, and all that is within me, bless his holy name.\n\nBless the Lord, O my soul, and forget not all his benefits, who forgives all your iniquity, who heals all your diseases,\n\nwho redeems your life from the pit, who crowns you with steadfast love and mercy, who satisfies you with good so that your youth is renewed like the eagle's.\n\nThe Lord works vindication and justice for all who are oppressed.",
+    ref: "Psalm 103:1-6"
   },
 
   // Second Readings
@@ -88,10 +96,10 @@ window.readings = [
   {
     id: "second3",
     type: "Second Reading",
-    title: "1 Corinthians 15:20-28",
+    title: "1 Corinthians 15:20-24",
     theme: ["resurrection", "victory", "hope"],
     text: "But now Christ has been raised from the dead, the firstfruits of those who have fallen asleep. For since death came through a human being, the resurrection of the dead came also through a human being. For just as in Adam all die, so too in Christ shall all be brought to life, but each one in proper order: Christ the firstfruits; then, at his coming, those who belong to Christ; then comes the end, when he hands over the kingdom to his God and Father, when he has destroyed every sovereignty and every authority and power.",
-    ref: "1 Corinthians 15:20-28"
+    ref: "1 Corinthians 15:20-24"
   },
   {
     id: "second4",
@@ -114,10 +122,10 @@ window.readings = [
   {
     id: "gospel2",
     type: "Gospel",
-    title: "Matthew 5:1-12a",
+    title: "Matthew 5:1-10",
     theme: ["blessedness", "kingdom", "comfort"],
     text: "When Jesus saw the crowds, he went up the mountain, and after he had sat down, his disciples came to him. He began to teach them, saying: 'Blessed are the poor in spirit, for theirs is the kingdom of heaven. Blessed are they who mourn, for they will be comforted. Blessed are the meek, for they will inherit the land. Blessed are they who hunger and thirst for righteousness, for they will be satisfied. Blessed are the merciful, for they will be shown mercy. Blessed are the clean of heart, for they will see God. Blessed are the peacemakers, for they will be called children of God. Blessed are they who are persecuted for the sake of righteousness, for theirs is the kingdom of heaven.'",
-    ref: "Matthew 5:1-12a"
+    ref: "Matthew 5:1-10"
   },
   {
     id: "gospel3",

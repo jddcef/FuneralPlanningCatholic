@@ -123,7 +123,7 @@ test('the readings booklet holds all sixteen readings in full', async ({ page })
   await page.locator('.download-btn[data-type="readings"]').first().click();
   const text = (await page.locator('#document-content').innerText()).replace(/\s+/g, ' ');
   const missing = await page.evaluate(
-    text => window.readings.filter(r => !text.includes(r.text.replace(/\s+/g, ' ').trim())).map(r => r.id), text);
+    text => window.readings.filter(r => !window.PlannerLogic.readingBlocks(r).every(b => text.includes(b.text))).map(r => r.id), text);
   expect(missing).toEqual([]);
 
   const download = await downloadFrom(page, page.locator('#generate-document-pdf'));
@@ -132,6 +132,15 @@ test('the readings booklet holds all sixteen readings in full', async ({ page })
   for (const heading of ['Wisdom 3:1-9', 'Psalm 103', 'Romans 6:3-9', 'Luke 23:33, 39-43']) {
     expect(textOf(items)).toContain(heading);
   }
+});
+
+test('a chosen psalm is printed with the response after every verse', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[value="psalm1"]').check();
+  const items = await pdfItems(page);
+  const responses = items.filter(i => i.str.startsWith('R. The Lord is my shepherd'));
+  expect(responses).toHaveLength(5); // once at the start, then after each of four verses
+  expectInsidePage(items);
 });
 
 test('the order of service lists the parts of each liturgy', async ({ page }) => {
