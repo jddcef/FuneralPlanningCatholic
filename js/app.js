@@ -509,7 +509,9 @@ function attachDocumentListeners() {
             const readingHtml = `
               <div class="border-l-4 border-catholic-blue pl-4 mb-4">
                 <h4 class="font-medium">${reading.title}</h4>
-                <p class="text-sm text-gray-600 mb-2">${reading.text}</p>
+                ${window.PlannerLogic.readingBlocks(reading).map(block =>
+              `<p class="text-sm mb-2 ${block.kind === 'response' ? 'font-semibold text-gray-900' : 'text-gray-600'}">${block.text}</p>`
+            ).join('')}
                 <div class="reading-themes flex flex-wrap gap-1">
                   ${(reading.theme || []).map(theme =>
               `<span class="bg-catholic-blue text-white px-2 py-1 rounded text-xs">${theme}</span>`
@@ -1071,14 +1073,26 @@ function generateFullPlanningBooklet(outputType = 'save') {
         doc.setFontSize(11);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(0, 0, 0);
-        const lines = doc.splitTextToSize(reading.text, 170);
-        lines.forEach(line => {
-          y = _checkPageBreak(y);
-          doc.text(line, 20, y);
-          y += 5;
+        window.PlannerLogic.readingBlocks(reading).forEach((block, i) => {
+          if (i > 0) y += 2;
+          doc.setFont('helvetica', block.kind === 'response' ? 'bold' : 'normal');
+          doc.splitTextToSize(block.text, 170).forEach(line => {
+            y = _checkPageBreak(y);
+            doc.text(line, 20, y);
+            y += 5;
+          });
         });
+        doc.setFont('helvetica', 'normal');
         y += 7;
       }
+    });
+
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    doc.splitTextToSize(t('readings_credit'), 170).forEach(line => {
+      y = _checkPageBreak(y);
+      doc.text(line, 20, y);
+      y += 4.5;
     });
   }
 
@@ -1608,10 +1622,18 @@ function generateFullPlanningBookletDOCX() {
       const reading = readings[type];
       docChildren.push(new Paragraph({ text: `${t(type.toLowerCase().replace(/\s/g, '_'))}: ${reading.title}`, heading: HeadingLevel.HEADING_2, spacing: { before: 200 } }));
       docChildren.push(new Paragraph({ text: reading.ref, bold: true, indent: { left: 400 } }));
-      reading.text.split('\n').forEach(line => {
-        docChildren.push(new Paragraph({ text: line, indent: { left: 400 }, spacing: { after: 100 } }));
+      window.PlannerLogic.readingBlocks(reading).forEach(block => {
+        docChildren.push(new Paragraph({
+          children: [new TextRun({ text: block.text, bold: block.kind === 'response' })],
+          indent: { left: 400 },
+          spacing: { after: 100 }
+        }));
       });
     });
+    docChildren.push(new Paragraph({
+      spacing: { before: 200 },
+      children: [new TextRun({ text: t('readings_credit'), size: 18, color: GREY })]
+    }));
   } else {
     docChildren.push(new Paragraph({ text: t('no_readings_selected'), italics: true }));
   }

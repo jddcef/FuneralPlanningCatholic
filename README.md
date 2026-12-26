@@ -66,7 +66,9 @@ Each hymn needs `title`, `youtube`, `description`, `theme` and `firstLine`, plus
 
 ### Readings (`js/readings.js`)
 
-Each reading has `id`, `type`, `title`, `ref`, `text` and `theme`.
+Each reading has `id`, `type`, `title`, `ref`, `text` and `theme`. `ref` must name exactly the verses in `text`. Psalms also have a `response`, and a blank line (`\n\n`) in `text` wherever the response is repeated.
+
+The texts are from the Douay-Rheims Bible (American Edition of 1899), which is in the public domain, copied from [eBible.org](https://ebible.org/engDRA/). Most modern Catholic translations (NABRE, NRSV-CE, RSV-2CE, ESV-CE) are under copyright, so check the publisher's terms before using one. The credit line is `readings_credit` in `js/translations.js`.
 
 ### Translations (`js/translations.js`)
 

@@ -1,4 +1,16 @@
 // Comprehensive Catholic funeral readings, categorized and tagged with themes
+//
+// Text: Douay-Rheims Bible, American Edition of 1899 (public domain), copied from
+// https://ebible.org/engDRA/ . Left out: psalm headings and the Hebrew letters in
+// Lamentations. Corrected: two scanning errors ("ford" for "Lord", "joyfull").
+//
+// `ref` uses the verse numbers of today's lectionaries and must name exactly the verses
+// in `text`, because people may read from the booklet. The Douay-Rheims numbers some
+// differently: its Psalms 22, 26, 41-42 and 102 are our 23, 27, 42-43 and 103, and its
+// 1 Thessalonians 4:12-17 is our 4:13-18.
+//
+// Psalms also have `response`, the people's response (US Lectionary for Mass, no. 1013),
+// and a blank line ("\n\n") in `text` wherever the response is repeated.
 window.readings = [
   // First Readings
   {
@@ -6,31 +18,31 @@ window.readings = [
     type: "First Reading",
     title: "Wisdom 3:1-9",
     theme: ["hope", "resurrection", "eternal life"],
-    text: "The souls of the just are in the hand of God, and no torment shall touch them. They seemed, in the view of the foolish, to be dead; and their passing away was thought an affliction and their going forth from us, utter destruction. But they are in peace. For if before men, indeed, they be punished, yet is their hope full of immortality; chastised a little, they shall be greatly blessed, because God tried them and found them worthy of himself. As gold in the furnace, he proved them, and as sacrificial offerings he took them to himself. In the time of their visitation they shall shine, and shall dart about as sparks through stubble; they shall judge nations and rule over peoples, and the Lord shall be their King forever.",
+    text: "But the souls of the just are in the hand of God, and the torment of death shall not touch them. In the sight of the unwise they seemed to die: and their departure was taken for misery: And their going away from us, for utter destruction: but they are in peace. And though in the sight of men they suffered torments, their hope is full of immortality. Afflicted in few things, in many they shall be well rewarded: because God hath tried them, and found them worthy of himself. As gold in the furnace he hath proved them, and as a victim of a holocaust he hath received them, and in time there shall be respect had to them. The just shall shine, and shall run to and fro like sparks among the reeds. They shall judge nations, and rule over people, and their Lord shall reign for ever. They that trust in him, shall understand the truth: and they that are faithful in love shall rest in him: for grace and peace is to his elect.",
     ref: "Wisdom 3:1-9"
   },
   {
     id: "first2",
     type: "First Reading",
-    title: "Job 19:1, 23-27a",
+    title: "Job 19:1, 23-27",
     theme: ["hope", "eternal life", "redemption"],
-    text: "Job answered and said: Oh, would that my words were written down! Would that they were inscribed in a record: That with an iron chisel and with lead they were cut in the rock forever! But as for me, I know that my Vindicator lives, and that he will at last stand forth upon the dust; whom I myself shall see: my own eyes, not another's, shall behold him, and from my flesh I shall see God; my inmost being is consumed with longing.",
-    ref: "Job 19:1, 23-27a"
+    text: "Then Job answered, and said: Who will grant me that my words may be written? Who will grant me that they may be marked down in a book? With an iron pen and in a plate of lead, or else be graven with an instrument in flint stone. For I know that my Redeemer liveth, and in the last day I shall rise out of the earth. And I shall be clothed again with my skin, and in my flesh I will see my God. Whom I myself shall see, and my eyes shall behold, and not another: this my hope is laid up in my bosom.",
+    ref: "Job 19:1, 23-27"
   },
   {
     id: "first3",
     type: "First Reading",
-    title: "Isaiah 25:6a, 7-9",
+    title: "Isaiah 25:6-9",
     theme: ["feast", "victory", "comfort"],
-    text: "On this mountain the Lord of hosts will provide for all peoples a feast of rich food and choice wines, juicy, rich food and pure, choice wines. On this mountain he will destroy the veil that veils all peoples, the web that is woven over all nations; he will destroy death forever. The Lord God will wipe away the tears from all faces; the reproach of his people he will remove from the whole earth; for the Lord has spoken. On that day it will be said: 'Behold our God, to whom we looked to save us! This is the Lord for whom we looked; let us rejoice and be glad that he has saved us!'",
-    ref: "Isaiah 25:6a, 7-9"
+    text: "And the Lord of hosts shall make unto all people in this mountain, a feast of fat things, a feast of wine, of fat things full of marrow, of wine purified from the lees. And he shall destroy in this mountain the face of the bond with which all people were tied, and the web that he began over all nations. He shall cast death down headlong for ever: and the Lord God shall wipe away tears from every face, and the reproach of his people he shall take away from off the whole earth: for the Lord hath spoken it. And they shall say in that day: Lo, this is our God, we have waited for him, and he will save us: this is the Lord, we have patiently waited for him, we shall rejoice and be joyful in his salvation.",
+    ref: "Isaiah 25:6-9"
   },
   {
     id: "first4",
     type: "First Reading",
     title: "Lamentations 3:17-26",
     theme: ["hope", "faith", "patience"],
-    text: "My soul is deprived of peace, I have forgotten what happiness is; I tell myself my future is lost, all that I hoped for from the Lord. The thought of my homeless poverty is wormwood and gall; remembering it over and over leaves my soul downcast within me. But I will call this to mind, as my reason to have hope: The favors of the Lord are not exhausted, his mercies are not spent; they are renewed each morning, so great is his faithfulness. My portion is the Lord, says my soul; therefore will I hope in him. Good is the Lord to one who waits for him, to the soul that seeks him.",
+    text: "And my soul is removed far off from peace, I have forgotten good things. And I said: My end and my hope is perished from the Lord. Remember my poverty, and transgression, the wormwood, and the gall. I will be mindful and remember, and my soul shall languish within me. These things I shall think over in my heart, therefore will I hope. The mercies of the Lord that we are not consumed: because his commiserations have not failed. They are new every morning, great is thy faithfulness. The Lord is my portion, said my soul: therefore will I wait for him. The Lord is good to them that hope in him, to the soul that seeketh him. It is good to wait with silence for the salvation of God.",
     ref: "Lamentations 3:17-26"
   },
 
@@ -38,34 +50,38 @@ window.readings = [
   {
     id: "psalm1",
     type: "Psalm",
-    title: "Psalm 23",
+    response: "The Lord is my shepherd; there is nothing I shall want.",
+    title: "Psalm 23:1-6",
     theme: ["comfort", "trust", "guidance"],
-    text: "The Lord is my shepherd, there is nothing I shall want. In green pastures he gives me repose; beside restful waters he leads me; he refreshes my soul. He guides me in right paths for his name's sake. Even though I walk in the dark valley I fear no evil; for you are at my side with your rod and your staff that give me courage. You spread the table before me in the sight of my foes; you anoint my head with oil; my cup overflows. Only goodness and kindness follow me all the days of my life; and I shall dwell in the house of the Lord for years to come.",
-    ref: "Psalm 23"
+    text: "The Lord ruleth me: and I shall want nothing. He hath set me in a place of pasture. He hath brought me up, on the water of refreshment: He hath converted my soul. He hath led me on the paths of justice, for his own name's sake.\n\nFor though I should walk in the midst of the shadow of death, I will fear no evils, for thou art with me. Thy rod and thy staff, they have comforted me.\n\nThou hast prepared a table before me against them that afflict me. Thou hast anointed my head with oil; and my chalice which inebriateth me, how goodly is it!\n\nAnd thy mercy will follow me all the days of my life. And that I may dwell in the house of the Lord unto length of days.",
+    ref: "Psalm 23:1-6"
   },
   {
     id: "psalm2",
     type: "Psalm",
-    title: "Psalm 27",
+    response: "The Lord is my light and my salvation.",
+    title: "Psalm 27:1, 4, 7-9, 13-14",
     theme: ["trust", "light", "courage"],
-    text: "The Lord is my light and my salvation; whom should I fear? The Lord is my life's refuge; of whom should I be afraid? When evildoers come at me to devour my flesh, my foes and my enemies themselves stumble and fall. Though an army encamp against me, my heart will not fear; though war be waged upon me, even then will I trust. One thing I ask of the Lord; this I seek: to dwell in the house of the Lord all the days of my life, that I may gaze on the loveliness of the Lord and contemplate his temple.",
-    ref: "Psalm 27"
+    text: "The Lord is my light and my salvation, whom shall I fear? The Lord is the protector of my life: of whom shall I be afraid?\n\nOne thing I have asked of the Lord, this will I seek after; that I may dwell in the house of the Lord all the days of my life. That I may see the delight of the Lord, and may visit his temple.\n\nHear, O Lord, my voice, with which I have cried to thee: have mercy on me and hear me. My heart hath said to thee: My face hath sought thee: thy face, O Lord, will I still seek. Turn not away thy face from me; decline not in thy wrath from thy servant. Be thou my helper, forsake me not; do not thou despise me, O God my Saviour.\n\nI believe to see the good things of the Lord in the land of the living. Expect the Lord, do manfully, and let thy heart take courage, and wait thou for the Lord.",
+    ref: "Psalm 27:1, 4, 7-9, 13-14"
   },
   {
     id: "psalm3",
     type: "Psalm",
-    title: "Psalm 42",
+    response: "My soul is thirsting for the living God: when shall I see him face to face?",
+    title: "Psalm 42:2-3, 5; 43:3-5",
     theme: ["longing", "hope", "trust"],
-    text: "As the deer longs for the running waters, so my soul longs for you, O God. My soul thirsts for God, the living God. When shall I come and behold the face of God? My tears have been my food day and night, while men say to me continually, 'Where is your God?' I will say to God, my rock, 'Why have you forgotten me? Why do I go mourning because of the oppression of the enemy?' As with a deadly wound in my body, my adversaries taunt me, while they say to me continually, 'Where is your God?'",
-    ref: "Psalm 42"
+    text: "As the hart panteth after the fountains of water; so my soul panteth after thee, O God.\n\nMy soul hath thirsted after the strong living God; when shall I come and appear before the face of God?\n\nThese things I remembered, and poured out my soul in me: for I shall go over into the place of the wonderful tabernacle, even to the house of God: With the voice of joy and praise; the noise of one feasting.\n\nSend forth thy light and thy truth: they have conducted me, and brought me unto thy holy hill, and into thy tabernacles.\n\nAnd I will go in to the altar of God: to God who giveth joy to my youth.\n\nTo thee, O God my God, I will give praise upon the harp: why art thou sad, O my soul? and why dost thou disquiet me?",
+    ref: "Psalm 42:2-3, 5; 43:3-5"
   },
   {
     id: "psalm4",
     type: "Psalm",
-    title: "Psalm 103",
+    response: "The Lord is kind and merciful.",
+    title: "Psalm 103:8, 10, 13-18",
     theme: ["praise", "mercy", "forgiveness"],
-    text: "Bless the Lord, O my soul, and all that is within me, bless his holy name. Bless the Lord, O my soul, and forget not all his benefits, who forgives all your iniquity, who heals all your diseases, who redeems your life from the pit, who crowns you with steadfast love and mercy, who satisfies you with good so that your youth is renewed like the eagle's. The Lord works vindication and justice for all who are oppressed.",
-    ref: "Psalm 103"
+    text: "The Lord is compassionate and merciful: longsuffering and plenteous in mercy. He hath not dealt with us according to our sins: nor rewarded us according to our iniquities.\n\nAs a father hath compassion on his children, so hath the Lord compassion on them that fear him: For he knoweth our frame. He remembereth that we are dust:\n\nMan's days are as grass, as the flower of the field so shall he flourish. For the spirit shall pass in him, and he shall not be: and he shall know his place no more.\n\nBut the mercy of the Lord is from eternity and unto eternity upon them that fear him: And his justice unto children's children, To such as keep his covenant, And are mindful of his commandments to do them.",
+    ref: "Psalm 103:8, 10, 13-18"
   },
 
   // Second Readings
@@ -74,7 +90,7 @@ window.readings = [
     type: "Second Reading",
     title: "Romans 6:3-9",
     theme: ["resurrection", "baptism", "new life"],
-    text: "Are you unaware that we who were baptized into Christ Jesus were baptized into his death? We were indeed buried with him through baptism into death, so that, just as Christ was raised from the dead by the glory of the Father, we too might live in newness of life. For if we have grown into union with him through a death like his, we shall also be united with him in the resurrection. We know that our old self was crucified with him, so that our sinful body might be done away with, that we might no longer be in slavery to sin. For a dead person has been absolved from sin. If, then, we have died with Christ, we believe that we shall also live with him. We know that Christ, raised from the dead, dies no more; death no longer has power over him.",
+    text: "Know you not that all we, who are baptized in Christ Jesus, are baptized in his death? For we are buried together with him by baptism into death; that as Christ is risen from the dead by the glory of the Father, so we also may walk in newness of life. For if we have been planted together in the likeness of his death, we shall be also in the likeness of his resurrection. Knowing this, that our old man is crucified with him, that the body of sin may be destroyed, to the end that we may serve sin no longer. For he that is dead is justified from sin. Now if we be dead with Christ, we believe that we shall live also together with Christ: Knowing that Christ rising again from the dead, dieth now no more, death shall no more have dominion over him.",
     ref: "Romans 6:3-9"
   },
   {
@@ -82,7 +98,7 @@ window.readings = [
     type: "Second Reading",
     title: "1 Thessalonians 4:13-18",
     theme: ["hope", "coming of the Lord", "resurrection"],
-    text: "We do not want you to be unaware, brothers and sisters, about those who have fallen asleep, so that you may not grieve like the rest, who have no hope. For if we believe that Jesus died and rose, so too will God, through him, bring with him those who have fallen asleep. Indeed, we tell you this, on the word of the Lord, that we who are alive, who are left until the coming of the Lord, will surely not precede those who have fallen asleep. For the Lord himself, with a word of command, with the voice of an archangel and with the trumpet of God, will come down from heaven, and the dead in Christ will rise first. Then we who are alive, who are left, will be caught up together with them in the clouds to meet the Lord in the air. Thus we shall always be with the Lord. Therefore, console one another with these words.",
+    text: "And we will not have you ignorant, brethren, concerning them that are asleep, that you be not sorrowful, even as others who have no hope. For if we believe that Jesus died, and rose again; even so them who have slept through Jesus, will God bring with him. For this we say unto you in the word of the Lord, that we who are alive, who remain unto the coming of the Lord, shall not prevent them who have slept. For the Lord himself shall come down from heaven with commandment, and with the voice of an archangel, and with the trumpet of God: and the dead who are in Christ, shall rise first. Then we who are alive, who are left, shall be taken up together with them in the clouds to meet Christ, into the air, and so shall we be always with the Lord. Wherefore, comfort ye one another with these words.",
     ref: "1 Thessalonians 4:13-18"
   },
   {
@@ -90,7 +106,7 @@ window.readings = [
     type: "Second Reading",
     title: "1 Corinthians 15:20-28",
     theme: ["resurrection", "victory", "hope"],
-    text: "But now Christ has been raised from the dead, the firstfruits of those who have fallen asleep. For since death came through a human being, the resurrection of the dead came also through a human being. For just as in Adam all die, so too in Christ shall all be brought to life, but each one in proper order: Christ the firstfruits; then, at his coming, those who belong to Christ; then comes the end, when he hands over the kingdom to his God and Father, when he has destroyed every sovereignty and every authority and power.",
+    text: "But now Christ is risen from the dead, the firstfruits of them that sleep: For by a man came death, and by a man the resurrection of the dead. And as in Adam all die, so also in Christ all shall be made alive. But every one in his own order: the firstfruits Christ, then they that are of Christ, who have believed in his coming. Afterwards the end, when he shall have delivered up the kingdom to God and the Father, when he shall have brought to nought all principality, and power, and virtue. For he must reign, until he hath put all his enemies under his feet. And the enemy death shall be destroyed last: For he hath put all things under his feet. And whereas he saith, All things are put under him; undoubtedly, he is excepted, who put all things under him. And when all things shall be subdued unto him, then the Son also himself shall be subject unto him that put all things under him, that God may be all in all.",
     ref: "1 Corinthians 15:20-28"
   },
   {
@@ -98,7 +114,7 @@ window.readings = [
     type: "Second Reading",
     title: "2 Corinthians 4:14-5:1",
     theme: ["resurrection", "faith", "eternal life"],
-    text: "We know that the one who raised the Lord Jesus will raise us also with Jesus and place us with you in his presence. Everything indeed is for you, so that the grace bestowed in abundance on more and more people may cause the thanksgiving to overflow for the glory of God. Therefore, we are not discouraged; rather, although our outer self is wasting away, our inner self is being renewed day by day. For this momentary light affliction is producing for us an eternal weight of glory beyond all comparison, as we look not to what is seen but to what is unseen; for what is seen is transitory, but what is unseen is eternal. For we know that if our earthly dwelling, a tent, should be destroyed, we have a building from God, a dwelling not made with hands, eternal in heaven.",
+    text: "Knowing that he who raised up Jesus, will raise us up also with Jesus, and place us with you. For all things are for your sakes; that the grace abounding through many, may abound in thanksgiving unto the glory of God. For which cause we faint not; but though our outward man is corrupted, yet the inward man is renewed day by day. For that which is at present momentary and light of our tribulation, worketh for us above measure exceedingly an eternal weight of glory. While we look not at the things which are seen, but at the things which are not seen. For the things which are seen, are temporal; but the things which are not seen, are eternal. For we know, if our earthly house of this habitation be dissolved, that we have a building of God, a house not made with hands, eternal in heaven.",
     ref: "2 Corinthians 4:14-5:1"
   },
 
@@ -108,23 +124,23 @@ window.readings = [
     type: "Gospel",
     title: "John 14:1-6",
     theme: ["comfort", "eternal life", "faith"],
-    text: "Jesus said to his disciples: 'Do not let your hearts be troubled. You have faith in God; have faith also in me. In my Father's house there are many dwelling places. If there were not, would I have told you that I am going to prepare a place for you? And if I go and prepare a place for you, I will come back again and take you to myself, so that where I am you also may be. Where I am going you know the way.' Thomas said to him, 'Master, we do not know where you are going; how can we know the way?' Jesus said to him, 'I am the way and the truth and the life. No one comes to the Father except through me.'",
+    text: "Let not your heart be troubled. You believe in God, believe also in me. In my Father's house there are many mansions. If not, I would have told you: because I go to prepare a place for you. And if I shall go, and prepare a place for you, I will come again, and will take you to myself; that where I am, you also may be. And whither I go you know, and the way you know. Thomas saith to him: Lord, we know not whither thou goest; and how can we know the way? Jesus saith to him: I am the way, and the truth, and the life. No man cometh to the Father, but by me.",
     ref: "John 14:1-6"
   },
   {
     id: "gospel2",
     type: "Gospel",
-    title: "Matthew 5:1-12a",
+    title: "Matthew 5:1-12",
     theme: ["blessedness", "kingdom", "comfort"],
-    text: "When Jesus saw the crowds, he went up the mountain, and after he had sat down, his disciples came to him. He began to teach them, saying: 'Blessed are the poor in spirit, for theirs is the kingdom of heaven. Blessed are they who mourn, for they will be comforted. Blessed are the meek, for they will inherit the land. Blessed are they who hunger and thirst for righteousness, for they will be satisfied. Blessed are the merciful, for they will be shown mercy. Blessed are the clean of heart, for they will see God. Blessed are the peacemakers, for they will be called children of God. Blessed are they who are persecuted for the sake of righteousness, for theirs is the kingdom of heaven.'",
-    ref: "Matthew 5:1-12a"
+    text: "And seeing the multitudes, he went up into a mountain, and when he was set down, his disciples came unto him. And opening his mouth, he taught them, saying: Blessed are the poor in spirit: for theirs is the kingdom of heaven. Blessed are the meek: for they shall possess the land. Blessed are they that mourn: for they shall be comforted. Blessed are they that hunger and thirst after justice: for they shall have their fill. Blessed are the merciful: for they shall obtain mercy. Blessed are the clean of heart: for they shall see God. Blessed are the peacemakers: for they shall be called children of God. Blessed are they that suffer persecution for justice' sake: for theirs is the kingdom of heaven. Blessed are ye when they shall revile you, and persecute you, and speak all that is evil against you, untruly, for my sake: Be glad and rejoice, for your reward is very great in heaven. For so they persecuted the prophets that were before you.",
+    ref: "Matthew 5:1-12"
   },
   {
     id: "gospel3",
     type: "Gospel",
     title: "John 11:17-27",
     theme: ["resurrection", "faith", "eternal life"],
-    text: "When Jesus arrived, he found that Lazarus had already been in the tomb for four days. Now Bethany was near Jerusalem, only about two miles away. And many of the Jews had come to Martha and Mary to comfort them about their brother. When Martha heard that Jesus was coming, she went to meet him; but Mary sat at home. Martha said to Jesus, 'Lord, if you had been here, my brother would not have died. But even now I know that whatever you ask of God, God will give you.' Jesus said to her, 'Your brother will rise.' Martha said to him, 'I know he will rise, in the resurrection on the last day.' Jesus told her, 'I am the resurrection and the life; whoever believes in me, even if he dies, will live, and everyone who lives and believes in me will never die. Do you believe this?' She said to him, 'Yes, Lord. I have come to believe that you are the Christ, the Son of God, the one who is coming into the world.'",
+    text: "Jesus therefore came, and found that he had been four days already in the grave. (Now Bethania was near Jerusalem, about fifteen furlongs off.) And many of the Jews were come to Martha and Mary, to comfort them concerning their brother. Martha therefore, as soon as she heard that Jesus had come, went to meet him: but Mary sat at home. Martha therefore said to Jesus: Lord, if thou hadst been here, my brother had not died. But now also I know that whatsoever thou wilt ask of God, God will give it thee. Jesus saith to her: Thy brother shall rise again. Martha saith to him: I know that he shall rise again, in the resurrection at the last day. Jesus said to her: I am the resurrection and the life: he that believeth in me, although he be dead, shall live: And every one that liveth, and believeth in me, shall not die for ever. Believest thou this? She saith to him: Yea, Lord, I have believed that thou art Christ the Son of the living God, who art come into this world.",
     ref: "John 11:17-27"
   },
   {
@@ -132,7 +148,7 @@ window.readings = [
     type: "Gospel",
     title: "Luke 23:33, 39-43",
     theme: ["forgiveness", "paradise", "salvation"],
-    text: "When they came to the place called the Skull, they crucified him and the criminals there, one on his right, the other on his left. Now one of the criminals hanging there reviled Jesus, saying, 'Are you not the Christ? Save yourself and us.' The other, however, rebuking him, said in reply, 'Have you no fear of God, for you are subject to the same condemnation? And indeed, we have been condemned justly, for the sentence we received corresponds to our crimes, but this man has done nothing criminal.' Then he said, 'Jesus, remember me when you come into your kingdom.' He replied to him, 'Amen, I say to you, today you will be with me in Paradise.'",
+    text: "And when they were come to the place which is called Calvary, they crucified him there; and the robbers, one on the right hand, and the other on the left. And one of those robbers who were hanged, blasphemed him, saying: If thou be Christ, save thyself and us. But the other answering, rebuked him, saying: Neither dost thou fear God, seeing thou art condemned under the same condemnation? And we indeed justly, for we receive the due reward of our deeds; but this man hath done no evil. And he said to Jesus: Lord, remember me when thou shalt come into thy kingdom. And Jesus said to him: Amen I say to thee, this day thou shalt be with me in paradise.",
     ref: "Luke 23:33, 39-43"
   }
 ];
