@@ -48,7 +48,7 @@ test('readings in the PDF booklet are body-sized with room between lines', async
   await page.locator('input[value="first1"]').check();
   const items = await pdfItems(page);
 
-  const start = items.findIndex(i => i.str.startsWith('The souls of the just'));
+  const start = items.findIndex(i => i.str.startsWith('But the souls of the just'));
   expect(start).toBeGreaterThan(-1);
   const [line, next] = items.slice(start);
   expect(line.size).toBeLessThanOrEqual(12);
@@ -97,7 +97,7 @@ test('the theme filter does not drop readings that were already chosen', async (
   await page.locator('#theme-filter').selectOption('trust');
   await expect(page.locator('input[value="first1"]')).toHaveCount(0);
 
-  expect(textOf(await pdfItems(page))).toContain('The souls of the just');
+  expect(textOf(await pdfItems(page))).toContain('But the souls of the just');
 
   await page.locator('input[value="psalm1"]').check();
   await page.locator('#theme-filter').selectOption('');
@@ -139,6 +139,7 @@ test('a chosen psalm is printed with the response after every verse', async ({ p
   await page.locator('input[value="psalm1"]').check();
   const items = await pdfItems(page);
   const responses = items.filter(i => i.str.startsWith('R. The Lord is my shepherd'));
+  expect(textOf(items)).toContain('Douay-Rheims Bible');
   expect(responses).toHaveLength(5); // once at the start, then after each of four verses
   expectInsidePage(items);
 });

@@ -68,6 +68,8 @@ Each hymn needs `title`, `youtube`, `description`, `theme` and `firstLine`, plus
 
 Each reading has `id`, `type`, `title`, `ref`, `text` and `theme`. `ref` must name exactly the verses in `text`. Psalms also have a `response`, and a blank line (`\n\n`) in `text` wherever the response is repeated.
 
+The texts are from the Douay-Rheims Bible (American Edition of 1899), which is in the public domain, copied from [eBible.org](https://ebible.org/engDRA/). Most modern Catholic translations (NABRE, NRSV-CE, RSV-2CE, ESV-CE) are under copyright, so check the publisher's terms before using one. The credit line is `readings_credit` in `js/translations.js`.
+
 ### Translations (`js/translations.js`)
 
 Add each new key to `en` first, then to `af` and `xh`; a unit test fails if one is missing. On the page, a missing key shows in English. The isiXhosa phrases between `DRAFT` and `END DRAFT` still need review by a first-language speaker. In HTML, mark text with `data-translate="key"`; in JavaScript, use `t('key')`.

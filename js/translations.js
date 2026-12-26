@@ -419,6 +419,7 @@ window.translations = {
     "readings_title": "Scripture Readings",
     "vigil_title_download": "Vigil Prayer Service",
     "generated_on": "Generated on",
+    "readings_credit": "Readings: Douay-Rheims Bible, 1899 American Edition (public domain). For Mass, please check the readings against your parish's lectionary.",
     "no_readings_selected": "No readings selected"
   },
   
@@ -747,6 +748,7 @@ window.translations = {
     "selected_hymns": "Gekose Liedere",
     "no_hymns_selected": "Geen liedere gekies nie",
     "selected_readings": "Gekose Lesings",
+    "readings_credit": "Lesings: Douay-Rheims-Bybel, Amerikaanse uitgawe van 1899 (publieke domein). Vir die Mis, vergelyk asseblief die lesings met u parogie se leksionarium.",
     "no_readings_selected": "Geen lesings gekies nie",
     "not_selected": "Nie Gekies Nie",
     "readings_title": "Skriflesings",
@@ -1172,6 +1174,7 @@ window.translations = {
     "selected_hymns": "Amaculo Akhethiweyo",
     "no_hymns_selected": "Akukho maculo akhethiweyo",
     "selected_readings": "Izifundo Ezikhethiweyo",
+    "readings_credit": "Izifundo: iBhayibhile iDouay-Rheims, uhlelo lwaseMelika luka-1899 (public domain). KwiMisa, nceda uthelekise izifundo nelectionary yeparishe yakho.",
     "no_readings_selected": "Akukho zifundo zikhethiweyo",
     "not_selected": "Ayikhethwanga",
     // END DRAFT

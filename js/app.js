@@ -1086,6 +1086,14 @@ function generateFullPlanningBooklet(outputType = 'save') {
         y += 7;
       }
     });
+
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    doc.splitTextToSize(t('readings_credit'), 170).forEach(line => {
+      y = _checkPageBreak(y);
+      doc.text(line, 20, y);
+      y += 4.5;
+    });
   }
 
   // Beautiful footer with page numbers (not on the cover, which has its own border)
@@ -1622,6 +1630,10 @@ function generateFullPlanningBookletDOCX() {
         }));
       });
     });
+    docChildren.push(new Paragraph({
+      spacing: { before: 200 },
+      children: [new TextRun({ text: t('readings_credit'), size: 18, color: GREY })]
+    }));
   } else {
     docChildren.push(new Paragraph({ text: t('no_readings_selected'), italics: true }));
   }
